@@ -1,8 +1,7 @@
 name: blog-bot
 
 on:
-  schedule:
-    - cron: "0 14 * * 1,4" # Monday and Thursday, 14:00 UTC
+  # Manual only: the Claude cloud scheduled task posts on Mon/Thu. Re-add a schedule here only if that task is turned off.
   workflow_dispatch:
 
 permissions:
