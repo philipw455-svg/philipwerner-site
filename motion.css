@@ -1,0 +1,36 @@
+/* current.motion — the CSS half of the motion library. JS only toggles classes / sets custom props. */
+
+/* split text: each word sits in a mask and rises */
+.m-mask { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .08em; margin-bottom: -.08em; }
+.m-word { display: inline-block; transform: translateY(105%); transition: transform var(--t-slow) var(--ease); transition-delay: calc(var(--i, 0) * 55ms + var(--d, 0ms)); }
+.is-in .m-word, .is-in.m-word { transform: none; }
+
+/* reveal: fade + lift, children stagger via --i */
+[data-reveal] { opacity: 0; transform: translateY(28px); transition: opacity var(--t-slow) var(--ease), transform var(--t-slow) var(--ease); transition-delay: calc(var(--i, 0) * 90ms); }
+[data-reveal].is-in { opacity: 1; transform: none; }
+[data-reveal="line"] { opacity: 1; transform: scaleX(0); transform-origin: left; }
+[data-reveal="line"].is-in { transform: scaleX(1); }
+
+/* wires draw themselves once the hero is ready */
+.wiring .wire, .wiring .ghost { stroke-dasharray: var(--len, 600); stroke-dashoffset: var(--len, 600); transition: stroke-dashoffset 1.8s var(--ease); transition-delay: calc(var(--i, 0) * 110ms + 500ms); }
+.is-ready .wiring .wire, .is-ready .wiring .ghost { stroke-dashoffset: 0; }
+.wiring .node, .wiring .hub { opacity: 0; transform: scale(.85); transform-box: fill-box; transform-origin: center; transition: opacity var(--t) var(--ease), transform var(--t-slow) var(--ease); transition-delay: calc(var(--i, 0) * 110ms + 300ms); }
+.is-ready .wiring .node, .is-ready .wiring .hub { opacity: 1; transform: none; }
+.wiring .node.lit rect { fill: var(--ink); }
+.wiring .node.lit text { fill: var(--paper); }
+.wiring .node rect, .wiring .node text { transition: fill var(--t-fast) ease; }
+
+/* parallax: JS writes --py */
+[data-speed] { transform: translate3d(0, var(--py, 0px), 0); will-change: transform; }
+
+/* magnetic: JS writes --mx/--my */
+[data-magnetic] { transform: translate3d(var(--mx, 0px), var(--my, 0px), 0); transition: transform var(--t) var(--ease); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; transition-delay: 0ms !important; scroll-behavior: auto !important; }
+  .m-word, [data-reveal] { transform: none !important; opacity: 1 !important; }
+  .wiring .pulse { display: none; }
+}
+
+/* hero waits for the curtain */
+html:not(.is-ready) .hero [data-reveal].is-in { opacity: 0; transform: translateY(28px); }
