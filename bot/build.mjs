@@ -100,16 +100,16 @@ function head({ title, description, url, type, ld }) {
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:url" content="${esc(url)}">
 <meta property="og:type" content="${type}">
-<meta property="og:site_name" content="philip/ai">
+<meta property="og:site_name" content="Philip Werner">
 <meta name="twitter:card" content="summary_large_image">
 <meta property="og:image" content="https://philipwerner.online/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="philip/ai: Your tools already work. I make them work together. Omaha, Nebraska.">
+<meta property="og:image:alt" content="Philip Werner: Your tools already work. I make them work together. Omaha, Nebraska.">
 <meta name="twitter:image" content="https://philipwerner.online/og.jpg">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="alternate" type="application/rss+xml" title="philip/ai blog" href="/feed.xml">
+<link rel="alternate" type="application/rss+xml" title="Philip Werner blog" href="/feed.xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400&family=Schibsted+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
@@ -120,7 +120,7 @@ ${ld.map(jsonLd).join('\n')}
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="nav">
-  <a class="logo" href="/" aria-label="Philip, home"><b></b>philip/ai</a>
+  <a class="logo" href="/" aria-label="Philip, home"><b></b>Philip Werner</a>
   <nav aria-label="Main">
     <ul>
       <li><a href="/#connect">What I connect</a></li>
@@ -138,7 +138,7 @@ ${ld.map(jsonLd).join('\n')}
 const foot = `</main>
 <footer class="dark">
   <div class="wrap mono muted">
-    <span>philip/ai · AI systems for local businesses · Omaha, NE · <a href="${PHONE_TEL}">${PHONE_TXT}</a></span>
+    <span>Philip Werner · AI systems for local businesses · Omaha, NE · <a href="${PHONE_TEL}">${PHONE_TXT}</a></span>
     <span><a href="/blog/">Blog</a> · <a href="/feed.xml">RSS</a> · © 2026</span>
   </div>
 </footer>
@@ -170,7 +170,7 @@ export function renderPost(p, all) {
       headline: p.title, description: p.description, datePublished: p.date, dateModified: p.date,
       mainEntityOfPage: url, url, keywords: p.keyword, inLanguage: 'en-US',
       author: { '@type': 'Person', name: 'Philip Werner', url: `${SITE}/` },
-      publisher: { '@type': 'Organization', name: 'philip/ai', url: `${SITE}/` },
+      publisher: { '@type': 'Organization', name: 'Philip Werner', url: `${SITE}/` },
       contentLocation: { '@type': 'Place', name: `${p.area}, Nebraska area` },
     },
     crumbs([['Home', `${SITE}/`], ['Blog', `${SITE}/blog/`], [p.title, url]]),
@@ -180,7 +180,7 @@ export function renderPost(p, all) {
     mainEntity: p.faq.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
   });
 
-  return head({ title: `${p.title} | philip/ai`, description: p.description, url, type: 'article', ld }) + `
+  return head({ title: `${p.title} | Philip Werner`, description: p.description, url, type: 'article', ld }) + `
 <article class="post">
   <header class="post-head wrap">
     <nav class="crumbs mono muted" aria-label="Breadcrumb" data-reveal><a href="/">Home</a> / <a href="/blog/">Blog</a></nav>
@@ -229,11 +229,11 @@ export function renderIndex(posts) {
   const url = `${SITE}/blog/`;
   const description = 'Plain-English notes on using AI to answer calls, follow up on quotes, book jobs and keep the books for small businesses in Omaha and the metro.';
   const ld = [
-    { '@context': 'https://schema.org', '@type': 'Blog', name: 'philip/ai blog', url, description,
-      author: { '@type': 'Person', name: 'Philip Werner' }, publisher: { '@type': 'Organization', name: 'philip/ai' } },
+    { '@context': 'https://schema.org', '@type': 'Blog', name: 'Philip Werner blog', url, description,
+      author: { '@type': 'Person', name: 'Philip Werner' }, publisher: { '@type': 'Organization', name: 'Philip Werner' } },
     crumbs([['Home', `${SITE}/`], ['Blog', url]]),
   ];
-  return head({ title: 'AI for Omaha businesses: the blog | philip/ai', description, url, type: 'website', ld }) + `
+  return head({ title: 'AI for Omaha businesses: the blog | Philip Werner', description, url, type: 'website', ld }) + `
 <section class="blog-head wrap">
   <p class="mono eyebrow muted" data-reveal>The blog · Omaha, Nebraska</p>
   <h1 data-split="load">AI for Omaha businesses, <em>in plain English.</em></h1>
@@ -265,7 +265,7 @@ export function renderFeed(posts) {
   return `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
 <channel>
-  <title>philip/ai blog</title>
+  <title>Philip Werner blog</title>
   <link>${SITE}/blog/</link>
   <atom:link href="${SITE}/feed.xml" rel="self" type="application/rss+xml"/>
   <description>AI systems for Omaha small businesses, in plain English.</description>

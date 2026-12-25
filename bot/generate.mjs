@@ -28,7 +28,7 @@ if (!topic) { console.log('Every topic in bot/topics.json already has a post. Ad
 console.log(`Topic: ${topic.keyword} (${topic.area}, ${topic.industry})`);
 
 // ---------- ask Claude ----------
-const SYSTEM = `You write blog posts for philip/ai, the business of Philip Werner, an AI systems integrator in Omaha, Nebraska. Philip connects the software small businesses already use (phones, inbox, calendar, QuickBooks, CRM, website) to AI that handles repetitive work. He meets owners in person, works at fixed prices, and builds everything inside the client's own accounts.
+const SYSTEM = `You write blog posts for Philip Werner, the business of Philip Werner, an AI systems integrator in Omaha, Nebraska. Philip connects the software small businesses already use (phones, inbox, calendar, QuickBooks, CRM, website) to AI that handles repetitive work. He meets owners in person, works at fixed prices, and builds everything inside the client's own accounts.
 
 Readers are owners and managers of small businesses in the Omaha metro (Omaha, Council Bluffs, Bellevue, Papillion, La Vista, Ralston, Elkhorn, Gretna and nearby). They are busy, practical and skeptical of hype.
 

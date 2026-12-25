@@ -47,7 +47,7 @@ test('build renders a fixture post into a temp root', () => {
 
     build(root);
     const html = fs.readFileSync(path.join(root, 'blog', 'test-post', 'index.html'), 'utf8');
-    assert.match(html, /<title>Missed calls &amp; &lt;you&gt; \| philip\/ai<\/title>/);
+    assert.match(html, /<title>Missed calls &amp; &lt;you&gt; \| Philip Werner<\/title>/);
     assert.match(html, /<link rel="canonical" href="https:\/\/philipwerner\.online\/blog\/test-post\/">/);
     assert.match(html, /"@type":"BlogPosting"/);
     assert.match(html, /"@type":"FAQPage"/);
