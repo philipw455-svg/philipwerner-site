@@ -1,0 +1,13 @@
+{
+  "name": "philipwerner-blog-bot",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "generate": "node generate.mjs",
+    "test": "node --test build.test.mjs"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0"
+  }
+}

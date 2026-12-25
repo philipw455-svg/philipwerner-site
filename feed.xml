@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<channel>
+  <title>philip/ai blog</title>
+  <link>https://philipwerner.online/blog/</link>
+  <atom:link href="https://philipwerner.online/feed.xml" rel="self" type="application/rss+xml"/>
+  <description>AI systems for Omaha small businesses, in plain English.</description>
+  <language>en-us</language>
+  <lastBuildDate>Fri, 25 Dec 2026 12:00:00 GMT</lastBuildDate>
+  <item>
+    <title>How to automate Google reviews for a dental office in Papillion without risking patient privacy</title>
+    <link>https://philipwerner.online/blog/automate-google-reviews-dental-office-papillion/</link>
+    <guid isPermaLink="true">https://philipwerner.online/blog/automate-google-reviews-dental-office-papillion/</guid>
+    <pubDate>Fri, 25 Dec 2026 12:00:00 GMT</pubDate>
+    <description>How a Papillion dental or medical office can get more Google reviews and reply to each one consistently, with no patient details in any reply.</description>
+  </item>
+  <item>
+    <title>Missed call text back for HVAC companies in Omaha: how to stop losing jobs</title>
+    <link>https://philipwerner.online/blog/missed-call-text-back-for-hvac-companies-in-omaha/</link>
+    <guid isPermaLink="true">https://philipwerner.online/blog/missed-call-text-back-for-hvac-companies-in-omaha/</guid>
+    <pubDate>Mon, 21 Dec 2026 12:00:00 GMT</pubDate>
+    <description>How an Omaha HVAC or plumbing company can set up missed call text back, what the text should say, and how booking connects to your calendar.</description>
+  </item>
+  <item>
+    <title>AI for small business in Omaha: a practical guide to where it actually helps</title>
+    <link>https://philipwerner.online/blog/ai-for-small-business-in-omaha-a-practical-guide/</link>
+    <guid isPermaLink="true">https://philipwerner.online/blog/ai-for-small-business-in-omaha-a-practical-guide/</guid>
+    <pubDate>Fri, 18 Dec 2026 12:00:00 GMT</pubDate>
+    <description>A plain-English guide to AI for small business in Omaha: where it saves time today, where it does not, and how to start with the software you already have.</description>
+  </item>
+</channel>
+</rss>

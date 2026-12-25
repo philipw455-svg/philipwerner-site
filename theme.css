@@ -277,3 +277,51 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
   content: ""; position: absolute; right: -10%; top: 10%; width: 60vw; height: 60vw; max-width: 900px; max-height: 900px;
   background: radial-gradient(closest-side, rgba(169, 205, 235, .14), transparent); pointer-events: none; z-index: -1;
 }
+
+/* ---------- blog ---------- */
+.post-head, .blog-head { padding-top: calc(var(--nav-h) + clamp(48px, 9vw, 120px)); padding-bottom: clamp(40px, 6vw, 72px); }
+.post-head > *, .blog-head > * { max-width: 68ch; }
+.post-head h1, .blog-head h1 { max-width: 15em; margin: 20px 0 28px; font-size: clamp(40px, 5.6vw, 92px); font-weight: 500; line-height: .98; letter-spacing: -.05em; }
+.blog-head h1 em { font-style: normal; background: var(--current); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.post-head .lede, .blog-head .lede { font-size: clamp(17px, 1.3vw, 20px); color: var(--graphite); }
+.crumbs { margin-bottom: 14px; }
+.crumbs a:hover { color: var(--accent); }
+
+.prose { max-width: 68ch; font-size: clamp(17px, 1.15vw, 19px); line-height: 1.7; color: var(--graphite); padding-bottom: clamp(48px, 8vw, 96px); }
+.prose > * + * { margin-top: 1.1em; }
+.prose h2 { margin-top: 2.2em; color: var(--ink); font-size: clamp(26px, 2.4vw, 36px); font-weight: 500; line-height: 1.12; letter-spacing: -.03em; }
+.prose h3 { margin-top: 1.8em; color: var(--ink); font-size: clamp(20px, 1.6vw, 24px); font-weight: 500; line-height: 1.2; letter-spacing: -.02em; }
+.prose h2 + *, .prose h3 + * { margin-top: .6em; }
+.prose strong { color: var(--ink); font-weight: 600; }
+.prose a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(169, 205, 235, .4); transition: text-decoration-color var(--t-fast) ease; }
+.prose a:hover { text-decoration-color: var(--accent); }
+.prose ul, .prose ol { padding-left: 1.3em; }
+.prose li + li { margin-top: .45em; }
+.prose li::marker { color: var(--accent); }
+.prose ol li::marker { font-family: var(--f-mono); font-size: .85em; }
+.prose blockquote { border-left: 2px solid var(--accent); padding: .2em 0 .2em 1.2em; color: var(--ink); font-size: 1.08em; }
+
+.post-faq .col { max-width: 68ch; }
+.post-faq { padding-bottom: clamp(72px, 10vw, 140px); }
+
+.post-cta .ctas { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 36px; position: relative; }
+
+.post-list { list-style: none; border-top: 1px solid var(--line); }
+.post-card a { display: grid; grid-template-columns: minmax(0, 1fr) 48px; column-gap: 32px; row-gap: 10px; padding: 32px 0; border-bottom: 1px solid var(--line); position: relative; isolation: isolate; }
+.post-card a::before { content: ""; position: absolute; inset: 0 calc(-1 * var(--pad)); z-index: -1; background: var(--surface); transform: scaleY(0); transform-origin: bottom; transition: transform var(--t) var(--ease); }
+.post-card a:hover::before, .post-card a:focus-visible::before { transform: scaleY(1); }
+.post-card .mono, .post-card h3, .post-card .desc { grid-column: 1; }
+.post-card h3 { font-size: clamp(22px, 2.2vw, 34px); font-weight: 500; letter-spacing: -.035em; line-height: 1.08; max-width: 26em; }
+.post-card .desc { color: var(--graphite); max-width: 44em; }
+.post-card .ic { grid-column: 2; grid-row: 1 / span 3; align-self: center; width: 48px; height: 48px; border-radius: 50%; border: 1px solid var(--line); display: grid; place-items: center; transition: transform var(--t) var(--ease), background var(--t) var(--ease), border-color var(--t) var(--ease); }
+.post-card a:hover .ic { transform: rotate(-45deg); background: var(--accent); color: var(--paper); border-color: var(--accent); }
+.post-card .line { position: absolute; left: 0; bottom: -1px; height: 1px; width: 100%; background: var(--current); transform: scaleX(0); transform-origin: left; transition: transform var(--t-slow) var(--ease); }
+.post-card a:hover .line { transform: scaleX(1); }
+.blog-list { padding-top: 0; }
+.blog-list .empty { font-size: clamp(18px, 1.4vw, 22px); }
+.blog-list .empty a { color: var(--accent); text-decoration: underline; text-underline-offset: 4px; }
+.more-posts .post-card h3 { font-size: clamp(20px, 1.8vw, 28px); }
+@media (max-width: 640px) {
+  .post-card a { grid-template-columns: 1fr; }
+  .post-card .ic { display: none; }
+}
