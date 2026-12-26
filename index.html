@@ -43,6 +43,7 @@
     <ul>
       <li><a href="#connect">What I connect</a></li>
       <li><a href="#proof">What I've built</a></li>
+      <li><a href="#videos">Videos</a></li>
       <li><a href="#process">How it works</a></li>
       <li><a href="#faq">Questions</a></li>
       <li><a href="/blog/">Blog</a></li>
@@ -221,6 +222,28 @@
   </div>
 </section>
 
+<!-- VIDEOS: filled from ads/ads.json by reels.js, newest first, up to 3 -->
+<section class="band reels" id="videos" aria-labelledby="reels-h">
+  <div class="ticker" aria-hidden="true"><div><span>Missed calls</span><span>Invoices</span><span>Scheduling</span><span>Retyping orders</span><span>Follow-ups</span><span>Quotes</span><span>Reminders</span><span>Data entry</span><span>Missed calls</span><span>Invoices</span><span>Scheduling</span><span>Retyping orders</span><span>Follow-ups</span><span>Quotes</span><span>Reminders</span><span>Data entry</span></div></div>
+  <div class="wrap reels-in">
+    <div class="reels-copy">
+      <p class="mono eyebrow muted" data-reveal>New from the studio</p>
+      <h2 class="h2" id="reels-h" data-split>25 seconds on the work you hate.</h2>
+      <p class="muted" data-reveal>Short videos on the jobs that eat a small business's week. If one sounds like your shop, send me that task.</p>
+      <p class="reels-cta" data-reveal><a class="pill solid" data-magnetic href="sms:+18139247091?&amp;body=Hi%20Philip%2C%20the%20task%20I%20hate%20is%3A%20">Text me the task <span class="arr">→</span></a></p>
+      <p class="mono muted reels-alt" data-reveal>Or call <a href="tel:+18139247091">(813) 924-7091</a></p>
+    </div>
+    <div class="reels-stage" data-reels data-reveal>
+      <div class="reels-track" role="group" aria-roledescription="carousel" aria-label="Latest videos"></div>
+      <div class="reels-ctl" hidden>
+        <button class="reels-btn" data-dir="-1" aria-label="Previous video">←</button>
+        <div class="reels-dots" role="tablist" aria-label="Choose a video"></div>
+        <button class="reels-btn" data-dir="1" aria-label="Next video">→</button>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- PROCESS -->
 <section class="band process" id="process">
   <div class="wrap cols">
@@ -299,6 +322,7 @@
 </footer>
 
 <script src="motion.js"></script>
+<script src="reels.js" defer></script>
 <script>
 {
   // Hosted on Claude: leads save to the artifact database. Anywhere else: the lead opens as a text to Philip.
