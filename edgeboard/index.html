@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080B10">
+<title>Edgeboard: a guide and live demo | Philip Werner</title>
+<meta name="description" content="A working demo of Edgeboard, my phone app for NFL player props. Tap through sample picks, see how it sets confidence, and read what happened when I tested it.">
+<link rel="canonical" href="https://philipwerner.online/edgeboard/">
+<meta property="og:title" content="Edgeboard: a guide and live demo | Philip Werner">
+<meta property="og:description" content="A working demo of Edgeboard, my phone app for NFL player props. Tap through sample picks, see how it sets confidence, and read what happened when I tested it.">
+<meta property="og:url" content="https://philipwerner.online/edgeboard/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Philip Werner">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:image" content="https://philipwerner.online/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Philip Werner: Your tools already work. I make them work together. Omaha, Nebraska.">
+<meta name="twitter:image" content="https://philipwerner.online/og.jpg">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="alternate" type="application/rss+xml" title="Philip Werner blog" href="/feed.xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400&family=Schibsted+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/theme.css">
+<link rel="stylesheet" href="/motion.css">
+<style>
+/* The phone stays beside the guide. Reading a part, or pressing its button, moves the real demo app to that screen. */
+.tour { padding-bottom: clamp(72px, 10vw, 140px); }
+.tour .cols { display: grid; grid-template-columns: minmax(0, 1fr) 390px; gap: clamp(40px, 8vw, 120px); }
+.part { padding: 40px 0 44px; border-top: 1px solid var(--line); position: relative; }
+.part::before { content: ""; position: absolute; left: 0; top: -1px; width: 100%; height: 1px; background: var(--current); transform: scaleX(0); transform-origin: left; transition: transform var(--t-slow) var(--ease); }
+.part.on::before { transform: scaleX(1); }
+.part h2 { font-size: clamp(26px, 2.6vw, 40px); font-weight: 500; line-height: 1.05; letter-spacing: -.035em; margin-bottom: 14px; }
+.part p { color: var(--graphite); max-width: 34em; }
+.part p + p { margin-top: 12px; }
+.part .pill { margin-top: 24px; min-height: 44px; }
+.phone { position: sticky; top: calc(var(--nav-h) + 12px); align-self: start; scroll-margin-top: calc(var(--nav-h) + 12px); }
+.phone .frame { border: 9px solid var(--bone); border-radius: 46px; overflow: hidden; box-shadow: 0 0 0 1px var(--line-dark), 0 40px 110px -50px rgba(169, 205, 235, .45); background: #1b1a18; }
+.phone iframe { display: block; width: 100%; height: min(760px, calc(100svh - var(--nav-h) - 80px)); min-height: 460px; border: 0; }
+.phone p { margin-top: 14px; text-align: center; }
+.record .h2 { max-width: 13em; }
+.record .lede { margin-top: 28px; max-width: 36em; color: var(--graphite); }
+.record table { width: 100%; margin-top: 56px; border-collapse: collapse; text-align: left; }
+.record caption { text-align: left; padding-bottom: 18px; }
+.record th, .record td { padding: 22px 20px 22px 0; border-top: 1px solid var(--line-dark); vertical-align: baseline; font-weight: 400; }
+.record thead th { border-top: 0; padding-block: 0 14px; }
+.record tbody th { font-size: clamp(18px, 1.5vw, 22px); letter-spacing: -.015em; color: var(--ink); }
+.record tbody th small { display: block; margin-top: 4px; font-size: 15px; letter-spacing: 0; color: var(--graphite); }
+.record td { color: var(--graphite); }
+.record td b { display: block; font-size: clamp(30px, 3.4vw, 52px); font-weight: 500; line-height: 1; letter-spacing: -.045em; color: var(--ink); font-variant-numeric: tabular-nums; }
+.record .after { margin-top: 32px; max-width: 40em; color: var(--graphite); }
+.fine { padding-bottom: clamp(56px, 8vw, 110px); color: var(--fog); font-size: 15px; }
+.fine p { max-width: 62ch; } .fine p + p { margin-top: 10px; } .fine a { text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 960px) {
+  .tour .cols { grid-template-columns: minmax(0, 1fr); gap: 48px; }
+  .phone { position: static; order: -1; width: min(390px, 100%); margin: 0 auto; }
+  .phone iframe { height: min(720px, calc(100svh - var(--nav-h) - 60px)); }
+}
+@media (max-width: 640px) {
+  .record thead { display: none; }
+  .record tr { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--line-dark); padding: 20px 0; gap: 14px 20px; }
+  .record tbody th { grid-column: 1 / -1; } .record th, .record td { border: 0; padding: 0; }
+  .record td::before { content: attr(data-label); display: block; margin-bottom: 6px; font-size: 14px; color: var(--fog); }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav">
+  <a class="logo" href="/" aria-label="Philip, home"><b></b>Philip Werner</a>
+  <nav aria-label="Main">
+    <ul>
+      <li><a href="/#connect">What I connect</a></li>
+      <li><a href="/#proof">What I've built</a></li>
+      <li><a href="/#process">How it works</a></li>
+      <li><a href="/blog/">Blog</a></li>
+    </ul>
+  </nav>
+  <a class="pill" href="/#contact" data-magnetic>Book a walkthrough</a>
+</header>
+<main id="main">
+
+<section class="blog-head wrap">
+  <p class="mono eyebrow muted" data-reveal>Guide and live demo</p>
+  <h1 data-split="load">Edgeboard: NFL player props, <em>with the reasons.</em></h1>
+  <p class="lede" data-reveal style="--i:2">I built a phone app that reads PrizePicks lines and sportsbook prices, then says Over, Under, or the exact number it expects. This is the real app running on sample data. Every player in it is made up, so tap anything.</p>
+</section>
+
+<section class="tour" aria-label="Guide to the app">
+  <div class="wrap cols">
+    <div class="parts">
+        <article class="part" data-tab="calls">
+          <h2>Calls: Over or Under, in big type</h2>
+          <p>Every row is one call. The big words are the pick, the badge is the confidence, and the strip shows how far the line sits from the number the app expects.</p><p>Use the buttons at the top to change how the picks look. Use All games to see every matchup.</p>
+          <button class="pill" type="button">Show the calls</button>
+        </article>
+        <article class="part" data-tab="calls" data-sheet>
+          <h2>Tap a call to see why</h2>
+          <p>The app shows which way the sportsbook prices lean, how many sportsbooks it used, and the player's recent games against the line.</p><p>It also tells you when a line is an easier one, and what the payout has to be for the pick to make money.</p>
+          <button class="pill" type="button">Open a call</button>
+        </article>
+        <article class="part" data-tab="numbers">
+          <h2>Numbers: when it isn't sure, it says so</h2>
+          <p>Below 60% confidence there is no Over or Under. You get the exact number the app expects instead.</p><p>Most standard lines land here. Sportsbooks set those lines close to even, so an app that is confident about all of them is guessing.</p>
+          <button class="pill" type="button">Show the numbers</button>
+        </article>
+        <article class="part" data-tab="results">
+          <h2>Results: it grades itself every week</h2>
+          <p>After the games, the app marks each call won or lost. Then it reads the play-by-play and explains the misses, like a player who got more targets than usual.</p><p>It builds a new version from that. The new version only takes over if it did clearly better in testing.</p>
+          <button class="pill" type="button">Show the results</button>
+        </article>
+        <article class="part" data-tab="setup">
+          <h2>Setup: alerts, looks and friends</h2>
+          <p>Choose which alerts reach your phone: new calls, moved lines, injury changes, kickoff and results. You can also change the whole look of the app.</p><p>Friends can view the picks and turn on alerts for their own phone. They can't change the owner's settings.</p>
+          <button class="pill" type="button">Show the setup screen</button>
+        </article>
+    </div>
+    <div class="phone" id="demo">
+      <div class="frame"><iframe src="/edgeboard/demo/" title="Edgeboard demo app with sample data" allow="clipboard-write; web-share"></iframe></div>
+      <p class="mono muted">Live demo. Sample data.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band dark record" aria-labelledby="record-h">
+  <div class="wrap">
+    <p class="mono eyebrow muted" data-reveal>How it tested</p>
+    <h2 class="h2" id="record-h" data-split>The first version looked great until I used real lines.</h2>
+    <p class="lede" data-reveal>I replayed the 2026 season and checked each call against what the player did. The model won 65% on practice lines. On real sportsbook lines it lost more than it won.</p>
+    <table>
+      <caption class="mono muted">2026 NFL season, tested in December 2026</caption>
+      <thead><tr class="mono muted"><th scope="col">What I tested</th><th scope="col">Won</th><th scope="col">Needed to break even</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Older model, practice lines<small>Weeks 2–15, calls at 60% confidence or more. I set these lines from past stats.</small></th><td data-label="Won"><b>65%</b>1,845 calls</td><td data-label="Needed to break even">Not a real bet</td></tr>
+        <tr><th scope="row">Older model, real lines<small>Week 8, standard lines, calls at 60% confidence or more.</small></th><td data-label="Won"><b>46%</b>39 of 85</td><td data-label="Needed to break even">About 55–58%</td></tr>
+        <tr><th scope="row">Current app, easier lines<small>Week 8, real lines the sportsbook prices rated 75% or more.</small></th><td data-label="Won"><b>75%</b>83 of 111</td><td data-label="Needed to break even">Depends on the payout</td></tr>
+      </tbody>
+    </table>
+    <p class="after" data-reveal>So I changed it. Confidence now comes from sportsbook prices, not from my model alone. The last row is one week of games, which is too few to prove anything, and those lines pay less. Edgeboard has not shown that it makes money.</p>
+  </div>
+</section>
+
+<section class="band process" aria-labelledby="friend-h">
+  <div class="wrap cols">
+    <div class="stick"><p class="mono eyebrow muted" data-reveal>For friends</p><h2 class="h2" id="friend-h" data-split>If I shared it with you, start here.</h2></div>
+    <ol class="steps">
+      <li><div><h3>Install Tailscale</h3><p>Get the free Tailscale app on your phone and make an account. It is the private connection between your phone and the computer that runs Edgeboard.</p></div></li>
+      <li><div><h3>Accept the invite</h3><p>Open the link I sent you and accept it. Then open the Edgeboard address from the same message.</p></div></li>
+      <li><div><h3>Put it on your home screen</h3><p>On an iPhone, tap Share, then Add to Home Screen. On Android, open the browser menu and tap Add to Home screen. Open Edgeboard from its new icon.</p></div></li>
+      <li><div><h3>Turn on alerts</h3><p>Open Setup and tap Turn on. Your phone asks for permission once. If the page stops loading, check that Tailscale is on.</p></div></li>
+    </ol>
+  </div>
+</section>
+
+<section class="post-faq wrap" aria-labelledby="faq-h"><div class="col">
+    <h2 id="faq-h" class="mono eyebrow muted">Questions</h2>
+    <div data-reveal>
+      <details><summary>Can I download it?<i aria-hidden="true"></i></summary><div class="a"><div><p>Not from this page. Edgeboard is a private project that runs on my own computer. The demo above is the same app with sample data.</p></div></div></details>
+      <details><summary>Where does the confidence number come from?<i aria-hidden="true"></i></summary><div class="a"><div><p>From the prices several sportsbooks put on the same player. The app turns those prices into one expected number, then works out the chance of going over the PrizePicks line. It needs at least three sportsbooks, or it won't make a call.</p></div></div></details>
+      <details><summary>What is an easier line?<i aria-hidden="true"></i></summary><div class="a"><div><p>PrizePicks calls it a goblin. The line is lower, so the Over wins more often, but the payout is smaller. A high win rate on easier lines can still lose money.</p></div></div></details>
+      <details><summary>Does it place bets?<i aria-hidden="true"></i></summary><div class="a"><div><p>No. It has no connection to any betting account. It shows picks and keeps score.</p></div></div></details>
+    </div>
+</div></section>
+
+<section class="fine wrap" aria-label="Please read">
+  <p>Edgeboard is a personal project for practice picks. It is not betting advice, and it is not connected to PrizePicks, the NFL or any sportsbook. Follow the age and betting laws where you live.</p>
+  <p>If betting stops being fun, call <a href="tel:18004262537">1-800-GAMBLER</a>. It is free and private.</p>
+</section>
+
+</main>
+<footer class="dark">
+  <div class="wrap mono muted">
+    <span>Philip Werner · AI, automation &amp; custom software for local businesses · Omaha, NE · <a href="tel:+18139247091">(813) 924-7091</a></span>
+    <span><a href="/blog/">Blog</a> · <a href="/feed.xml">RSS</a> · © 2026</span>
+  </div>
+</footer>
+<script src="/motion.js"></script>
+<script>
+/* Same-site iframe, so the guide can move the real app. Scrolling leads only until the reader uses the phone. */
+(() => {
+  const phone = document.querySelector('#demo'), frame = phone.querySelector('iframe'), parts = [...document.querySelectorAll('.part')];
+  const wide = matchMedia('(min-width: 961px)');
+  let hands = false, current = null, turn = 0;
+  function go(part) {
+    const app = frame.contentWindow, doc = frame.contentDocument, mine = ++turn;
+    if (!doc || !doc.querySelector('main > *')) return false;
+    current = part;
+    parts.forEach(p => p.classList.toggle('on', p === part));
+    const sheet = doc.querySelector('dialog[open]'); if (sheet) sheet.close();
+    // replace, not assign, and with the demo's own path: '#x' alone would resolve against this page. The Back button should leave this page, not step through the demo
+    app.location.replace(app.location.pathname + '#' + part.dataset.tab);
+    app.scrollTo(0, 0);
+    if ('sheet' in part.dataset) setTimeout(() => { if (mine === turn) doc.querySelector('main .strip')?.click(); }, 350);
+    return true;
+  }
+  parts.forEach(p => p.querySelector('button').addEventListener('click', () => {
+    hands = true; go(p);
+    if (!wide.matches) phone.scrollIntoView({ block: 'start' });
+  }));
+  const listen = () => frame.contentDocument?.addEventListener('pointerdown', () => { hands = true; });
+  frame.addEventListener('load', listen); listen();
+  const eye = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting && wide.matches && !hands && e.target !== current) go(e.target);
+  }), { rootMargin: '-45% 0px -50% 0px' });
+  parts.forEach(p => eye.observe(p));
+})();
+</script>
+</body>
+</html>

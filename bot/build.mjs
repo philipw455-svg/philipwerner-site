@@ -282,12 +282,15 @@ ${posts.length
 ` + foot;
 }
 
+// standalone pages kept by hand, with the date each last changed
+const PAGES = [['/edgeboard/', '2026-12-26']];
+
 export function renderSitemap(posts) {
   const newest = posts[0]?.date;
   const u = (loc, lastmod) => `  <url><loc>${esc(loc)}</loc>${lastmod ? `<lastmod>${lastmod}</lastmod>` : ''}</url>`;
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${[u(`${SITE}/`, newest), u(`${SITE}/blog/`, newest), ...posts.map(p => u(postUrl(p), p.date))].join('\n')}
+${[u(`${SITE}/`, newest), u(`${SITE}/blog/`, newest), ...PAGES.map(([p, d]) => u(`${SITE}${p}`, d)), ...posts.map(p => u(postUrl(p), p.date))].join('\n')}
 </urlset>
 `;
 }
