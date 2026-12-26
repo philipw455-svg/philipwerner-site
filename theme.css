@@ -108,8 +108,9 @@ button, input, textarea, select { font: inherit; color: inherit; }
 .hero h1 em { font-style: normal; background: var(--current); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .hero .lede { max-width: 30em; margin: 32px 0 36px; font-size: clamp(17px, 1.3vw, 20px); color: var(--graphite); }
 .hero .ctas { display: flex; gap: 12px; flex-wrap: wrap; }
-.hero .meta { display: flex; gap: 28px; margin-top: 56px; }
-.hero .meta span { display: block; }
+.hero .meta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 48px; }
+.hero .meta span { display: inline-flex; align-items: center; gap: 10px; padding: 9px 16px 9px 13px; border: 1px solid rgba(230, 237, 243, .5); border-radius: 999px; background: var(--bone); font-size: 12px; letter-spacing: .04em; text-transform: uppercase; }
+.hero .meta span::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px var(--accent); }
 .wiring { width: 100%; aspect-ratio: 1; max-width: 620px; justify-self: end; overflow: visible; }
 .wiring .wire { fill: none; stroke: url(#current); stroke-width: 1.4; stroke-linecap: round; }
 .wiring .ghost { fill: none; stroke: var(--line); stroke-width: 1; }
@@ -251,7 +252,6 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
   .row { grid-template-columns: 1fr; gap: 16px; }
   .row .ic { display: none; }
   .steps li { grid-template-columns: 1fr; gap: 6px; }
-  .hero .meta { flex-direction: column; gap: 14px; }
 }
 
 /* ---------- dark-theme overrides (rules above were written light-first) ---------- */
@@ -371,10 +371,10 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
 .snd:hover, .snd[aria-pressed="true"] { border-color: var(--accent); }
 .prog { position: absolute; left: 14px; right: 14px; bottom: 10px; height: 3px; border-radius: 3px; overflow: hidden; background: rgba(230, 237, 243, .2); }
 .prog b { display: block; height: 100%; background: var(--current); transform-origin: left; transform: scaleX(var(--p, 0)); transition: transform .25s linear; }
-.meta { margin-top: 20px; text-align: center; opacity: 0; transform: translateY(8px); transition: opacity var(--t) var(--ease), transform var(--t) var(--ease); }
+.reel .meta { margin-top: 20px; text-align: center; opacity: 0; transform: translateY(8px); transition: opacity var(--t) var(--ease), transform var(--t) var(--ease); }
 .reel.is-on .meta { opacity: 1; transform: none; }
-.meta h3 { margin: 8px auto 0; max-width: 18em; font-size: 19px; font-weight: 500; letter-spacing: -.02em; line-height: 1.2; }
-.meta .repo { display: inline-block; margin-top: 10px; font-family: var(--f-mono); font-size: 12px; text-decoration: underline; text-underline-offset: 4px; }
+.reel .meta h3 { margin: 8px auto 0; max-width: 18em; font-size: 19px; font-weight: 500; letter-spacing: -.02em; line-height: 1.2; }
+.reel .meta .repo { display: inline-block; margin-top: 10px; font-family: var(--f-mono); font-size: 12px; text-decoration: underline; text-underline-offset: 4px; }
 .reels-ctl { display: flex; justify-content: center; align-items: center; gap: 18px; }
 .reels-ctl[hidden] { display: none; }
 .reels-btn { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: transparent; cursor: pointer; transition: border-color var(--t-fast) ease; }
@@ -395,4 +395,4 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
   .post-body.has-video { display: block; }
   .post-video { position: static; width: min(260px, 70vw); margin: 0 0 40px; }
 }
-.meta .reel-links { display: flex; gap: 16px; justify-content: center; }
+.reel .meta .reel-links { display: flex; gap: 16px; justify-content: center; }
