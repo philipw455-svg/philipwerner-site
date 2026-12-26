@@ -249,6 +249,20 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
   .local .cols { grid-template-columns: 1fr; }
 }
 @media (max-width: 640px) {
+  /* phone hero: headline, then the diagram as the picture, then the pitch and the buttons */
+  .nav .pill { padding: 8px 14px; font-size: 13px; white-space: nowrap; }
+  .hero { min-height: 0; padding-bottom: 64px; }
+  .hero .wrap { gap: 0; }
+  .hero .wrap > div { display: contents; }
+  .hero .wrap > div > p.mono { order: 1; }
+  .hero h1 { order: 2; }
+  .wiring { order: 3; max-width: 380px; width: calc(100% + 16px); margin: 12px -8px 0; }
+  .wiring .node { transform: scale(1.35); transform-box: fill-box; transform-origin: center; }
+  .hero .lede { order: 4; margin: 8px 0 28px; font-size: 16.5px; }
+  .hero .ctas { order: 5; flex-direction: column; }
+  .hero .ctas .pill { justify-content: center; width: 100%; }
+  .hero .meta { order: 6; margin-top: 28px; gap: 8px; }
+  .hero .meta span { padding: 7px 12px 7px 10px; font-size: 11px; letter-spacing: .03em; gap: 8px; }
   .row { grid-template-columns: 1fr; gap: 16px; }
   .row .ic { display: none; }
   .steps li { grid-template-columns: 1fr; gap: 6px; }
