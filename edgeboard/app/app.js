@@ -167,6 +167,7 @@ const STAT = {receptions: "Receptions", rec_yds: "Receiving yards", rush_yds: "R
 /* The weekly review: what went wrong, from the play-by-play, and whether a new version earned its place. */
 function review() {
   const all = S.reviews || [], r = all[0];
+  if (!r && S.results.some(c => c.result)) return "";
   if (!r) return `<section class="plain"><h2>Weekly review</h2><p class="note">The first review comes after every game this week is final. It explains each miss and tests a new version.</p></section>`;
   const share = x => x.calls ? `${x.right} of ${x.calls} right (${Math.round(x.right / x.calls * 100)}%)` : "no calls";
   const won = all.reduce((a, x) => a + x.won, 0), n = all.reduce((a, x) => a + x.won + x.lost, 0), miss = r.misses.filter(m => scope === "all" || m.mine);
