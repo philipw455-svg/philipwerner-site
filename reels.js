@@ -22,6 +22,7 @@
 
   function build(list) {
     if (!list.length) { section.hidden = true; return; }
+    document.querySelectorAll('[data-latest-poster]').forEach(img => { img.src = `ads/${list[0].slug}/poster.jpg`; });
     track.innerHTML = list.map((a, i) => `
       <article class="reel" aria-roledescription="slide" aria-label="${i + 1} of ${list.length}: ${esc(a.title)}">
         <div class="screen">
