@@ -81,6 +81,36 @@ export function loadPosts(root = REPO_ROOT) {
   return posts.sort((a, b) => b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug));
 }
 
+// ---------- ads (written by the "service ads" studio's publish.sh) ----------
+const norm = s => String(s || '').toLowerCase().replace(/\s+/g, ' ').trim();
+const YT = /^https:\/\/(www\.)?(youtube\.com|youtu\.be)\/[\w\-/?=&.]+$/;
+export function loadAds(root = REPO_ROOT) {
+  const f = path.join(root, 'ads', 'ads.json');
+  if (!fs.existsSync(f)) return [];
+  try {
+    const ads = JSON.parse(fs.readFileSync(f, 'utf8'));
+    return Array.isArray(ads) ? ads.filter(a => a && /^[a-z0-9-]+$/.test(a.slug) && /^\d{4}-\d{2}-\d{2}$/.test(a.date)) : [];
+  } catch (e) { console.warn(`skip ads/ads.json: ${e.message}`); return []; }
+}
+// each ad's blog_keyword names a post keyword (bot/topics.json): that post gets the video, the ad gets the post's slug
+export const adFor = (p, ads) => ads.find(a => a.blog_keyword && norm(a.blog_keyword) === norm(p.keyword));
+
+function videoBlock(ad) {
+  const yt = YT.test(ad.youtube || '') ? `<a class="repo" href="${esc(ad.youtube)}" target="_blank" rel="noopener">Watch on YouTube ↗</a>` : '';
+  return `
+    <aside class="post-video" aria-label="Video version of this post" data-reveal>
+      <p class="mono muted">The ${ad.seconds || 25}-second version</p>
+      <div class="screen"><video controls playsinline preload="none" poster="/ads/${ad.slug}/poster.jpg" src="/ads/${ad.slug}/preview.mp4"></video></div>
+      <a class="pill solid" href="sms:+18139247091?&amp;body=Hi%20Philip%2C%20the%20task%20I%20hate%20is%3A%20">Text me the task <span class="arr">→</span></a>
+      ${yt}
+    </aside>`;
+}
+const videoLd = ad => ({
+  '@context': 'https://schema.org', '@type': 'VideoObject', name: ad.title, description: `${ad.hook}. A short video from Philip Werner in Omaha.`,
+  thumbnailUrl: `${SITE}/ads/${ad.slug}/poster.jpg`, contentUrl: `${SITE}/ads/${ad.slug}/full.mp4`,
+  uploadDate: ad.date, duration: `PT${ad.seconds || 25}S`,
+});
+
 // ---------- templates ----------
 const fmtDate = d => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
 const rfc822 = d => new Date(d + 'T12:00:00Z').toUTCString();
@@ -161,7 +191,7 @@ const crumbs = items => ({
   itemListElement: items.map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item })),
 });
 
-export function renderPost(p, all) {
+export function renderPost(p, all, ad) {
   const url = postUrl(p);
   const more = all.filter(o => o.slug !== p.slug).slice(0, 3);
   const ld = [
@@ -175,6 +205,7 @@ export function renderPost(p, all) {
     },
     crumbs([['Home', `${SITE}/`], ['Blog', `${SITE}/blog/`], [p.title, url]]),
   ];
+  if (ad) ld.push(videoLd(ad));
   if (p.faq.length) ld.push({
     '@context': 'https://schema.org', '@type': 'FAQPage',
     mainEntity: p.faq.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
@@ -189,7 +220,7 @@ export function renderPost(p, all) {
     <p class="lede" data-reveal style="--i:2">${esc(p.description)}</p>
   </header>
 
-  <div class="wrap"><div class="prose" data-reveal>
+  <div class="wrap post-body${ad ? ' has-video' : ''}">${ad ? videoBlock(ad) : ''}<div class="prose" data-reveal>
 ${sanitize(p.body_html)}
   </div></div>
 ${p.faq.length ? `
@@ -291,9 +322,18 @@ export function build(root = REPO_ROOT) {
   for (const d of fs.readdirSync(blog, { withFileTypes: true }))
     if (d.isDirectory() && !keep.has(d.name) && fs.existsSync(path.join(blog, d.name, 'index.html')))
       fs.rmSync(path.join(blog, d.name), { recursive: true });
+  const ads = loadAds(root);
   for (const p of posts) {
     fs.mkdirSync(path.join(blog, p.slug), { recursive: true });
-    fs.writeFileSync(path.join(blog, p.slug, 'index.html'), renderPost(p, posts));
+    fs.writeFileSync(path.join(blog, p.slug, 'index.html'), renderPost(p, posts, adFor(p, ads)));
+  }
+  // tell each ad which post it links to, so the home-page carousel can link back
+  if (ads.length) {
+    const f = path.join(root, 'ads', 'ads.json'), before = fs.readFileSync(f, 'utf8');
+    const all = JSON.parse(before);
+    for (const a of all) { const p = posts.find(q => a.blog_keyword && norm(a.blog_keyword) === norm(q.keyword)); a.blog = p ? p.slug : ''; }
+    const after = JSON.stringify(all, null, 2);
+    if (after !== before) fs.writeFileSync(f, after);
   }
   fs.writeFileSync(path.join(blog, 'index.html'), renderIndex(posts));
   fs.writeFileSync(path.join(root, 'sitemap.xml'), renderSitemap(posts));

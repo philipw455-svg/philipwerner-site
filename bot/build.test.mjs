@@ -80,3 +80,25 @@ test('build with zero posts still writes index, sitemap and feed', () => {
     assert.match(fs.readFileSync(path.join(root, 'feed.xml'), 'utf8'), /<channel>[\s\S]*<\/channel>/);
   } finally { fs.rmSync(root, { recursive: true, force: true }); }
 });
+
+test('an ad links to the post whose keyword it names, both ways', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'blog-ads-'));
+  try {
+    fs.mkdirSync(path.join(root, 'content', 'posts'), { recursive: true });
+    fs.mkdirSync(path.join(root, 'ads'), { recursive: true });
+    const post = { slug: 'p1', title: 'T', description: 'D', date: '2026-03-02', keyword: 'Missed Calls  Omaha', area: 'Omaha', industry: 'HVAC', reading_minutes: 3, body_html: '<p>x</p>' };
+    fs.writeFileSync(path.join(root, 'content', 'posts', 'p1.json'), JSON.stringify(post));
+    fs.writeFileSync(path.join(root, 'ads', 'ads.json'), JSON.stringify([
+      { slug: 'ad-one', title: 'Ad <one>', hook: 'H', date: '2026-03-03', seconds: 25, blog_keyword: 'missed calls omaha', youtube: 'javascript:alert(1)' },
+      { slug: 'ad-two', title: 'Two', hook: 'H', date: '2026-03-04', seconds: 25, blog_keyword: 'no such post' },
+    ]));
+    build(root);
+    const html = fs.readFileSync(path.join(root, 'blog', 'p1', 'index.html'), 'utf8');
+    assert.match(html, /src="\/ads\/ad-one\/preview\.mp4"/);
+    assert.match(html, /"@type":"VideoObject"/);
+    assert.doesNotMatch(html, /javascript:/);
+    const ads = JSON.parse(fs.readFileSync(path.join(root, 'ads', 'ads.json'), 'utf8'));
+    assert.equal(ads[0].blog, 'p1');
+    assert.equal(ads[1].blog, '');
+  } finally { fs.rmSync(root, { recursive: true, force: true }); }
+});

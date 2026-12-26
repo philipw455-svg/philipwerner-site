@@ -33,7 +33,7 @@
         <div class="meta">
           <p class="mono muted">${day(a.date)} · ${len(a.seconds)}</p>
           <h3>${esc(a.title)}</h3>
-          ${a.youtube ? `<a class="repo" href="${esc(a.youtube)}" target="_blank" rel="noopener">Watch on YouTube ↗</a>` : ''}
+          <p class="reel-links">${a.blog ? `<a class="repo" href="blog/${a.blog}/">Read the guide →</a>` : ''}${/^https:\/\/(www\.)?(youtube\.com|youtu\.be)\//.test(a.youtube || '') ? `<a class="repo" href="${esc(a.youtube)}" target="_blank" rel="noopener">YouTube ↗</a>` : ''}</p>
         </div>
       </article>`).join('');
     cards = [...track.querySelectorAll('.reel')];

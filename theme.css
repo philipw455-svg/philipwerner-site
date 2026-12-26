@@ -379,3 +379,15 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
 .reels-dots button[aria-selected="true"] { background: var(--accent); }
 @media (max-width: 900px) { .reels-in { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { .ticker div, .chip::before { animation: none !important; } }
+
+/* ---------- blog post: its video beside the text (bot/build.mjs, when an ad names the post's keyword) ---------- */
+.post-body.has-video { display: grid; grid-template-columns: minmax(0, 68ch) 260px; gap: clamp(40px, 6vw, 96px); align-items: start; }
+.post-body.has-video .prose { grid-row: 1; grid-column: 1; }
+.post-video { grid-column: 2; grid-row: 1; position: sticky; top: calc(var(--nav-h) + 24px); display: flex; flex-direction: column; gap: 16px; align-items: flex-start; }
+.post-video .screen { width: 100%; }
+.post-video .repo { font-family: var(--f-mono); font-size: 12px; text-decoration: underline; text-underline-offset: 4px; }
+@media (max-width: 900px) {
+  .post-body.has-video { display: block; }
+  .post-video { position: static; width: min(260px, 70vw); margin: 0 0 40px; }
+}
+.meta .reel-links { display: flex; gap: 16px; justify-content: center; }
