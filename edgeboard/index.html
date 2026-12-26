@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#080B10">
-<title>Edgeboard: a guide and live demo | Philip Werner</title>
-<meta name="description" content="A working demo of Edgeboard, my phone app for NFL player props. Tap through sample picks, see how it sets confidence, and read what happened when I tested it.">
+<title>Edgeboard: NFL player prop picks | Philip Werner</title>
+<meta name="description" content="Edgeboard is my phone app for NFL player props. Tap through its Week 16 picks, see how it sets confidence, and read what happened when I tested it.">
 <link rel="canonical" href="https://philipwerner.online/edgeboard/">
-<meta property="og:title" content="Edgeboard: a guide and live demo | Philip Werner">
-<meta property="og:description" content="A working demo of Edgeboard, my phone app for NFL player props. Tap through sample picks, see how it sets confidence, and read what happened when I tested it.">
+<meta property="og:title" content="Edgeboard: NFL player prop picks | Philip Werner">
+<meta property="og:description" content="Edgeboard is my phone app for NFL player props. Tap through its Week 16 picks, see how it sets confidence, and read what happened when I tested it.">
 <meta property="og:url" content="https://philipwerner.online/edgeboard/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Philip Werner">
@@ -27,7 +27,7 @@
 <link rel="stylesheet" href="/theme.css">
 <link rel="stylesheet" href="/motion.css">
 <style>
-/* The phone stays beside the guide. Reading a part, or pressing its button, moves the real demo app to that screen. */
+/* The phone stays beside the guide. Reading a part, or pressing its button, moves the real app to that screen. */
 .tour { padding-bottom: clamp(72px, 10vw, 140px); }
 .tour .cols { display: grid; grid-template-columns: minmax(0, 1fr) 390px; gap: clamp(40px, 8vw, 120px); }
 .part { padding: 40px 0 44px; border-top: 1px solid var(--line); position: relative; }
@@ -84,9 +84,9 @@
 <main id="main">
 
 <section class="blog-head wrap">
-  <p class="mono eyebrow muted" data-reveal>Guide and live demo</p>
+  <p class="mono eyebrow muted" data-reveal>NFL Week 16 picks</p>
   <h1 data-split="load">Edgeboard: NFL player props, <em>with the reasons.</em></h1>
-  <p class="lede" data-reveal style="--i:2">I built a phone app that reads PrizePicks lines and sportsbook prices, then says Over, Under, or the exact number it expects. This is the real app running on sample data. Every player in it is made up, so tap anything.</p>
+  <p class="lede" data-reveal style="--i:2">I built a phone app that reads PrizePicks lines and sportsbook prices, then says Over, Under, or the exact number it expects. Here are its Week 16 picks. I saved them on Saturday, December 26, 2026, and this page does not update by itself.</p>
 </section>
 
 <section class="tour" aria-label="Guide to the app">
@@ -113,14 +113,14 @@
           <button class="pill" type="button">Show the results</button>
         </article>
         <article class="part" data-tab="setup">
-          <h2>Setup: alerts, looks and friends</h2>
-          <p>Choose which alerts reach your phone: new calls, moved lines, injury changes, kickoff and results. You can also change the whole look of the app.</p><p>Friends can view the picks and turn on alerts for their own phone. They can't change the owner's settings.</p>
+          <h2>Setup: looks and sharing</h2>
+          <p>Change the whole look of the app, or send the five strongest picks to a friend.</p><p>The version on my own phone also sends alerts for new calls, moved lines, injuries, kickoff and results.</p>
           <button class="pill" type="button">Show the setup screen</button>
         </article>
     </div>
-    <div class="phone" id="demo">
-      <div class="frame"><iframe src="/edgeboard/demo/" title="Edgeboard demo app with sample data" allow="clipboard-write; web-share"></iframe></div>
-      <p class="mono muted">Live demo. Sample data.</p>
+    <div class="phone" id="picks">
+      <div class="frame"><iframe src="/edgeboard/app/" title="Edgeboard app with its Week 16 picks" allow="clipboard-write; web-share"></iframe></div>
+      <p class="mono muted">Week 16 picks. Saved Dec 26.</p>
     </div>
   </div>
 </section>
@@ -136,7 +136,7 @@
       <tbody>
         <tr><th scope="row">Older model, practice lines<small>Weeks 2–15, calls at 60% confidence or more. I set these lines from past stats.</small></th><td data-label="Won"><b>65%</b>1,845 calls</td><td data-label="Needed to break even">Not a real bet</td></tr>
         <tr><th scope="row">Older model, real lines<small>Week 8, standard lines, calls at 60% confidence or more.</small></th><td data-label="Won"><b>46%</b>39 of 85</td><td data-label="Needed to break even">About 55–58%</td></tr>
-        <tr><th scope="row">Current app, easier lines<small>Week 8, real lines the sportsbook prices rated 75% or more.</small></th><td data-label="Won"><b>75%</b>83 of 111</td><td data-label="Needed to break even">Depends on the payout</td></tr>
+        <tr><th scope="row">Current app, easier lines<small>Week 8, real lines the sportsbook prices rated 80% or more.</small></th><td data-label="Won"><b>78%</b>38 of 49</td><td data-label="Needed to break even">Depends on the payout</td></tr>
       </tbody>
     </table>
     <p class="after" data-reveal>So I changed it. Confidence now comes from sportsbook prices, not from my model alone. The last row is one week of games, which is too few to prove anything, and those lines pay less. Edgeboard has not shown that it makes money.</p>
@@ -158,7 +158,7 @@
 <section class="post-faq wrap" aria-labelledby="faq-h"><div class="col">
     <h2 id="faq-h" class="mono eyebrow muted">Questions</h2>
     <div data-reveal>
-      <details><summary>Can I download it?<i aria-hidden="true"></i></summary><div class="a"><div><p>Not from this page. Edgeboard is a private project that runs on my own computer. The demo above is the same app with sample data.</p></div></div></details>
+      <details><summary>Can I download it?<i aria-hidden="true"></i></summary><div class="a"><div><p>Not from this page. Edgeboard is a private project that runs on my own computer. You can use this week's picks above.</p></div></div></details>
       <details><summary>Where does the confidence number come from?<i aria-hidden="true"></i></summary><div class="a"><div><p>From the prices several sportsbooks put on the same player. The app turns those prices into one expected number, then works out the chance of going over the PrizePicks line. It needs at least three sportsbooks, or it won't make a call.</p></div></div></details>
       <details><summary>What is an easier line?<i aria-hidden="true"></i></summary><div class="a"><div><p>PrizePicks calls it a goblin. The line is lower, so the Over wins more often, but the payout is smaller. A high win rate on easier lines can still lose money.</p></div></div></details>
       <details><summary>Does it place bets?<i aria-hidden="true"></i></summary><div class="a"><div><p>No. It has no connection to any betting account. It shows picks and keeps score.</p></div></div></details>
@@ -181,7 +181,7 @@
 <script>
 /* Same-site iframe, so the guide can move the real app. Scrolling leads only until the reader uses the phone. */
 (() => {
-  const phone = document.querySelector('#demo'), frame = phone.querySelector('iframe'), parts = [...document.querySelectorAll('.part')];
+  const phone = document.querySelector('#picks'), frame = phone.querySelector('iframe'), parts = [...document.querySelectorAll('.part')];
   const wide = matchMedia('(min-width: 961px)');
   let hands = false, current = null, turn = 0;
   function go(part) {
@@ -190,7 +190,7 @@
     current = part;
     parts.forEach(p => p.classList.toggle('on', p === part));
     const sheet = doc.querySelector('dialog[open]'); if (sheet) sheet.close();
-    // replace, not assign, and with the demo's own path: '#x' alone would resolve against this page. The Back button should leave this page, not step through the demo
+    // replace, not assign, and with the app's own path: '#x' alone would resolve against this page. The Back button should leave this page, not step through the app
     app.location.replace(app.location.pathname + '#' + part.dataset.tab);
     app.scrollTo(0, 0);
     if ('sheet' in part.dataset) setTimeout(() => { if (mine === turn) doc.querySelector('main .strip')?.click(); }, 350);

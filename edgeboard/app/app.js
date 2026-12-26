@@ -157,14 +157,10 @@ const PAGE = {
       <strong>${c.result === "won" ? "Won" : c.result === "lost" ? "Lost" : c.result === "tie" ? "Tie" : c.result === "void" ? "Did not play" : "Waiting"}</strong>${c.actual != null ? `<b>got ${c.actual}</b>` : ""}</div>`).join("")}</div></section>`).join("");
   },
   setup() {
-    return `<section class="plain"><h2>Alerts</h2><div class="group">
-      <div class="line act"><span>Alerts on this phone<small id="pushnote">${pushNote()}</small></span><button id="push" class="btn">${PREVIEW ? "Show a sample" : alertsOn ? "Turn off" : "Turn on"}</button></div>
-      ${alertsOn && !PREVIEW && mineToo() ? `<div class="line act"><span>Check that alerts work</span><button id="test" class="btn">Send a test</button></div>` : ""}
-      ${!mineToo() ? "" : ALERTS.map(([k, a, b]) => `<label class="line"><span>${a}<small>${b}</small></span><input type="checkbox" id="a-${k}" data-alert="${k}" ${S.alerts[k] ? "checked" : ""}></label>`).join("")}</div></section>
-      <section class="plain"><h2>Friends</h2><div class="group"><div class="line act"><span>Share my picks<small>Sends your five strongest picks as a message</small></span><button id="share" class="btn">Share</button></div></div></section>
+    return `<section class="plain"><h2>Friends</h2><div class="group"><div class="line act"><span>Share my picks<small>Sends your five strongest picks as a message</small></span><button id="share" class="btn">Share</button></div></div></section>
       <section class="plain"><h2>How picks show on Drive list</h2><div class="group">${PICKS.map(([k, n]) => `<label class="line"><span>${n}</span><input type="radio" name="picks" id="k-${k}" value="${k}" ${k === pickStyle ? "checked" : ""}></label>`).join("")}</div></section>
       <section class="plain"><h2>Look</h2><div class="group"><label class="line"><span>Effects<small>Moving footballs, lights and cards</small></span><input type="checkbox" id="effects" ${effects ? "checked" : ""}></label>${LOOKS.map(([k, n]) => `<label class="line"><span>${n}</span><input type="radio" name="look" id="l-${k}" value="${k}" ${k === look ? "checked" : ""}></label>`).join("")}</div></section>
-      ${!mineToo() ? "" : `<section class="plain"><h2>Lines</h2><div class="group"><div class="line act"><span>Get new lines now<small>Uses 12 of your Parlay credits. Lines also refresh every 12 hours.</small></span><button id="refresh" class="btn">Get lines</button></div></div></section>`}`;
+      `;
   },
 };
 const STAT = {receptions: "Receptions", rec_yds: "Receiving yards", rush_yds: "Rush yards", pass_yds: "Pass yards"};
@@ -176,7 +172,7 @@ function review() {
   const won = all.reduce((a, x) => a + x.won, 0), n = all.reduce((a, x) => a + x.won + x.lost, 0), miss = r.misses.filter(m => scope === "all" || m.mine);
   const causes = Object.entries(r.misses.reduce((a, m) => ({...a, [m.cause]: (a[m.cause] || 0) + 1}), {})).sort((a, b) => b[1] - a[1]).slice(0, 3);
   return `<section class="plain review"><h2>Week ${r.week} review, version ${r.version}</h2>
-    ${r.practice ? `<p class="tag">Example. These calls use practice lines, not PrizePicks lines.</p>` : ""}
+    ${r.practice ? `<p class="tag">These calls use practice lines, not PrizePicks lines.</p>` : ""}
     ${n ? `<p class="goal"><b>${Math.round(won / n * 100)}% right</b> on ${n} calls. The goal is 65–85%.</p><div class="meter" aria-hidden="true"><i style="width:${won / n * 100}%"></i><u></u></div>` : `<p class="goal">No calls were saved for this week.</p>`}
     ${causes.length ? `<p>Most common reasons for a miss: ${causes.map(([c, k]) => `${c.toLowerCase()} (${k})`).join(", ")}.</p>` : ""}
     <p>${r.used.length ? `The new version did better for ${r.used.map(k => STAT[k].toLowerCase()).join(" and ")}, so the app now uses it there.` : "The new version did not do clearly better, so the app keeps the current model."}</p>
@@ -242,7 +238,7 @@ function draw() {
   document.querySelectorAll("[data-scope]").forEach(b => b.setAttribute("aria-pressed", b.dataset.scope === scope));
   $("title").textContent = TITLES[tab()]; $("scope").hidden = tab() === "setup";
   if (!S) return;
-  $("sub").textContent = S.sample ? "Demo with sample data. Every player is made up." : [S.week ? `Week ${S.week}` : "", S.lines_at ? `PrizePicks lines from ${when(S.lines_at)}` : ""].filter(Boolean).join(". ");
+  $("sub").textContent = [S.week ? `Week ${S.week}` : "", S.lines_at ? `PrizePicks lines from ${when(S.lines_at)}` : ""].filter(Boolean).join(". ");
   $("problem").hidden = !S.problem; $("problem").textContent = S.problem || "";
   picks = new Map(S.games.flatMap(g => [...g.calls, ...g.numbers, ...g.skips].map(p => [p.id, p])));
   $("main").innerHTML = PAGE[tab()]();
@@ -303,7 +299,7 @@ document.addEventListener("click", async e => {
     if (b.id === "share") {
       const best = withCalls().flatMap(g => g.calls).sort((x, y) => y.conf - x.conf).slice(0, 5);
       if (!best.length) return toast("No picks to share yet");
-      const text = `Edgeboard picks, Week ${S.week}\n` + best.map(p => `${p.side} ${p.line} ${p.stat}: ${p.name}, ${pct(p)}${p.safe ? " (easier line, pays less)" : ""}`).join("\n") + "\nSample picks from the demo. Every player is made up.";
+      const text = `Edgeboard picks, Week ${S.week}\n` + best.map(p => `${p.side} ${p.line} ${p.stat}: ${p.name}, ${pct(p)}${p.safe ? " (easier line, pays less)" : ""}`).join("\n") + `\nLines from ${when(S.lines_at)}. They may have changed.`;
       if (navigator.share) return await navigator.share({text}).catch(() => {});
       await navigator.clipboard.writeText(text); return toast("Picks copied", "Paste them into a message.");
     }
