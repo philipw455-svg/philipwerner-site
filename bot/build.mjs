@@ -168,7 +168,7 @@ ${ld.map(jsonLd).join('\n')}
 const foot = `</main>
 <footer class="dark">
   <div class="wrap mono muted">
-    <span>Philip Werner · AI systems for local businesses · Omaha, NE · <a href="${PHONE_TEL}">${PHONE_TXT}</a></span>
+    <span>Philip Werner · AI systems &amp; custom software for local businesses · Omaha, NE · <a href="${PHONE_TEL}">${PHONE_TXT}</a></span>
     <span><a href="/blog/">Blog</a> · <a href="/feed.xml">RSS</a> · © 2026</span>
   </div>
 </footer>
@@ -299,7 +299,7 @@ export function renderFeed(posts) {
   <title>Philip Werner blog</title>
   <link>${SITE}/blog/</link>
   <atom:link href="${SITE}/feed.xml" rel="self" type="application/rss+xml"/>
-  <description>AI systems for Omaha small businesses, in plain English.</description>
+  <description>AI systems and custom software for Omaha small businesses, in plain English.</description>
   <language>en-us</language>
 ${posts[0] ? `  <lastBuildDate>${rfc822(posts[0].date)}</lastBuildDate>\n` : ''}${posts.map(p => `  <item>
     <title>${esc(p.title)}</title>
