@@ -1,7 +1,8 @@
-"""Weekly update of the picks on /edgeboard/ (Python standard library only).
+"""Updates the picks and results on /edgeboard/ (Python standard library only).
 
   python3 bot/edgeboard.py                  get new lines (12 Parlay credits), grade old picks, write the page
   python3 bot/edgeboard.py --board F.json   the same, from saved lines (no credits)
+  python3 bot/edgeboard.py --results        grade finished games only, from free stats (no credits)
   python3 bot/edgeboard.py --dry            check the schedule and the free stats only (no credits, no changes)
 
 The Parlay key comes from PARLAY_API_KEY, or this environment's network adds it. It is never printed or saved.
@@ -40,6 +41,8 @@ NAMES = {
 CALL_AT, SAFE_AT, MIN_BOOKS, SAFE_PER_GAME = 0.60, 0.80, 3, 6
 MY_TEAMS = {"TB", "GB", "LAC", "LA", "SF"}
 NOT_PRICED = {"prizepicks", "pick6"}  # these list placeholder prices
+STAKE = 5             # test dollars on each parlay
+LEG_PAY = 0.915       # PrizePicks pays 37.5x on six standard picks: 0.915 of a fair price for each pick
 CENTRAL, EASTERN = ZoneInfo("America/Chicago"), ZoneInfo("America/New_York")
 # stat: label, stats column, positions, smallest usual line, spread of results, usual-line formula, chances column and word
 STATS = {
@@ -372,6 +375,59 @@ def merge(state, S, week, games, lines_at, now):
             "reviews": [] if any(c["result"] in ("won", "lost") for c in results) else state["reviews"]}
 
 
+def pays(legs):
+    """Estimated payout. The price feed has no PrizePicks payouts, so this is a fair price less PrizePicks' usual cut."""
+    out = 1.0
+    for p in legs:
+        out *= LEG_PAY / p["conf"]
+    return round(out, 2)
+
+
+def choose_parlays(state, now, games_left):
+    """Two 3-pick parlays and one 6-pick for the week, strongest picks first, one per team. Chosen once and never changed."""
+    if any(p["week"] == state["week"] and p["season"] == state["season"] for p in state.get("parlays", [])):
+        return []
+    pool = [(p, g) for g in state["games"] if datetime.fromisoformat(g["kick"]) > now for p in g["calls"] if p.get("safe") and not p["status"]]
+    pool.sort(key=lambda x: (-x[0]["conf"], x[0]["name"]))
+    if len({p["team"] for p, _ in pool}) < 12 and games_left > 6:
+        return []  # most lines are not out yet, so wait for the next update
+
+    def take(n, used):
+        legs, teams = [], set(used)
+        for p, g in pool:
+            if len(legs) < n and p["team"] not in teams:
+                teams.add(p["team"])
+                legs.append({**{k: p[k] for k in ("id", "name", "team", "side", "line", "stat", "conf")}, "week": state["week"], "kick": g["kick"],
+                             "title": f"{state['teams'][g['away']]} at {state['teams'][g['home']]}", "result": None, "actual": None})
+        return legs if len(legs) == n else None
+
+    out, used = [], set()
+    for n in (3, 3, 6):
+        legs = take(n, used) or (take(n, ()) if n == 6 else None)  # late in the playoffs the 6-pick has to share teams
+        if legs:
+            used |= {p["team"] for p in legs}
+            out.append({"id": f"{state['season']}-{state['week']}-{len(out) + 1}", "season": state["season"], "week": state["week"], "made_at": now.isoformat(),
+                        "legs": legs, "chance": round(math.prod(p["conf"] for p in legs), 3), "stake": STAKE, "pays": pays(legs), "result": None, "back": None})
+    return out
+
+
+def grade_parlays(S, parlays):
+    """A parlay loses with its first lost pick. Ties and players who did not play drop out, and the payout shrinks."""
+    for x in parlays:
+        if x["season"] != S.season:
+            continue
+        grade(S, x["legs"])
+        if x["result"]:
+            continue
+        done, live = [p["result"] for p in x["legs"]], [p for p in x["legs"] if p["result"] not in ("tie", "void")]
+        if "lost" in done:
+            x["result"], x["back"] = "lost", 0
+        elif None not in done:
+            x["result"] = "won" if len(live) > 1 else "void"
+            x["pays"] = pays(live) if len(live) > 1 else 1
+            x["back"] = round(x["stake"] * x["pays"], 2)
+
+
 def stamp(html, week, now):
     """Puts the week and the date into the page text."""
     day = now.astimezone(CENTRAL)
@@ -388,7 +444,30 @@ def next_week(S, now):
     return min(ahead)[1] if ahead and min(ahead)[0] < now + timedelta(days=6) else None
 
 
+def results_only():
+    """Marks finished games and grades their picks. Uses only free data."""
+    state = json.loads(STATE.read_text(encoding="utf-8"))
+    if all(c["result"] for c in state["results"] + state.get("parlays", [])):
+        print("Every pick has a result. Nothing changed.")
+        return 3
+    S = Season(state["season"], old=[], injuries=[])
+    before = json.dumps(state)
+    grade(S, state["results"])
+    grade_parlays(S, state.get("parlays", []))
+    if any(c["result"] in ("won", "lost") for c in state["results"]):
+        state["reviews"] = []
+    n = lambda r: sum(c["result"] == r for c in state["results"])
+    print(f"Graded picks: {n('won')} won, {n('lost')} lost, {n(None)} waiting.")
+    if json.dumps(state) == before:
+        print("No new results. Nothing changed.")
+        return 3
+    STATE.write_text(json.dumps(state, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
+    return 0
+
+
 def main(args):
+    if "--results" in args:
+        return results_only()
     now = datetime.now(timezone.utc)
     if "--now" in args:
         now = datetime.fromisoformat(args[args.index("--now") + 1])
@@ -422,6 +501,9 @@ def main(args):
         print("The lines gave no calls. The page is unchanged.")
         return 1
     state = merge(state, S, week, games, lines_at, now)
+    left = sum(int(g["week"]) == week and S.kick(g) > now for g in S.games)
+    state["parlays"] = choose_parlays(state, now, left) + state.get("parlays", [])
+    grade_parlays(S, state["parlays"])
     page = PAGE / "index.html"
     html = stamp(page.read_text(encoding="utf-8"), week, now)
     STATE.write_text(json.dumps(state, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")

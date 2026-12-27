@@ -1,0 +1,43 @@
+name: edgeboard-results
+
+# Grades finished games on /edgeboard/ from free public stats. It needs no key and spends no credits.
+on:
+  schedule:
+    - cron: "23 4,10,16,22 * 1,2,9-12 *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: edgeboard-results
+  cancel-in-progress: false
+
+jobs:
+  grade:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 bot/edgeboard_test.py
+      - name: Grade finished games
+        id: grade
+        run: |
+          code=0
+          python3 bot/edgeboard.py --results || code=$?
+          if [ "$code" = 3 ]; then echo "changed=no" >> "$GITHUB_OUTPUT"; exit 0; fi
+          [ "$code" = 0 ] && echo "changed=yes" >> "$GITHUB_OUTPUT"
+          exit $code
+      - name: Publish
+        if: steps.grade.outputs.changed == 'yes'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add edgeboard/app/state.json
+          git commit -m "Edgeboard: new results"
+          git push
+          # A push made with this token does not start a Pages build by itself.
+          gh api -X POST "repos/${{ github.repository }}/pages/builds"

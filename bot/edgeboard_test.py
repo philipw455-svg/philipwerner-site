@@ -60,6 +60,25 @@ class Weekly(unittest.TestCase):
         self.assertLess(E.fair_over("rec_yds", 19.5, 50), E.raw_over("rec_yds", 19.5, 50))
         self.assertEqual(E.fair_over("rush_yds", 19.5, 50), E.raw_over("rush_yds", 19.5, 50))
 
+    def test_parlays(self):
+        T = [chr(65 + i) * 2 for i in range(12)]
+        calls = lambda t: [{**pick("00-" + t, 17, t), "status": "", "conf": .8 + ord(t[0]) / 1000}]
+        state = {"season": 2026, "week": 17, "teams": {t: t for t in T}, "games": [
+            {"home": a, "away": b, "kick": "2027-01-03T18:00:00+00:00", "calls": calls(a) + calls(b)} for a, b in zip(T[::2], T[1::2])]}
+        now = datetime(2027, 1, 2, tzinfo=timezone.utc)
+        out = E.choose_parlays(state, now, 6)
+        self.assertEqual([len(p["legs"]) for p in out], [3, 3, 6])
+        self.assertEqual(len({l["team"] for p in out for l in p["legs"]}), 12)
+        self.assertEqual(E.choose_parlays({**state, "parlays": out}, now, 6), [])
+        for p, results in zip(out, (["won"] * 3, ["won", "void", "won"], ["won", "lost"] + [None] * 4)):
+            for l, r in zip(p["legs"], results):
+                l["result"] = r
+        E.grade_parlays(self.S, out)
+        self.assertEqual([p["result"] for p in out], ["won", "won", "lost"])
+        self.assertEqual(out[0]["back"], round(5 * out[0]["pays"], 2))
+        self.assertLess(out[1]["pays"], out[0]["pays"])
+        self.assertEqual(out[2]["back"], 0)
+
     def test_quiet_when_no_game_is_near(self):
         self.assertEqual(E.next_week(self.S, datetime(2027, 1, 1, tzinfo=timezone.utc)), 17)
         self.assertIsNone(E.next_week(self.S, datetime(2027, 3, 1, tzinfo=timezone.utc)))

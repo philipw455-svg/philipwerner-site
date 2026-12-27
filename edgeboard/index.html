@@ -86,7 +86,7 @@
 <section class="blog-head wrap">
   <p class="mono eyebrow muted" data-reveal>NFL Week <span data-week>16</span> picks</p>
   <h1 data-split="load">Edgeboard: NFL player props, <em>with the reasons.</em></h1>
-  <p class="lede" data-reveal style="--i:2">I built a phone app that reads PrizePicks lines and sportsbook prices, then says Over, Under, or the exact number it expects. Here are its Week <span data-week>16</span> picks. The page updates once a week. I saved these picks on <span data-saved>Saturday, December 26, 2026</span>.</p>
+  <p class="lede" data-reveal style="--i:2">I built a phone app that reads PrizePicks lines and sportsbook prices, then says Over, Under, or the exact number it expects. Here are its Week <span data-week>16</span> picks. New picks arrive on Thursdays and Saturdays during the season, and results arrive after the games. I saved these picks on <span data-saved>Sunday, December 27, 2026</span>.</p>
 </section>
 
 <section class="tour" aria-label="Guide to the app">
@@ -107,6 +107,11 @@
           <p>Below 60% confidence there is no Over or Under. You get the exact number the app expects instead.</p><p>Most standard lines land here. Sportsbooks set those lines close to even, so an app that is confident about all of them is guessing.</p>
           <button class="pill" type="button">Show the numbers</button>
         </article>
+        <article class="part" data-tab="parlays">
+          <h2>Parlays: a $5 test, wins and losses</h2>
+          <p>Each week the app builds two 3-pick parlays and one 6-pick from its strongest calls. It uses one player per team, and the picks lock before kickoff.</p><p>It bets $5 of test money on each one and keeps the total. The payouts are estimates, because the price data does not include what PrizePicks pays.</p>
+          <button class="pill" type="button">Show the parlays</button>
+        </article>
         <article class="part" data-tab="results">
           <h2>Results: it grades itself every week</h2>
           <p>After the games, the app marks each call won or lost. Then it reads the play-by-play and explains the misses, like a player who got more targets than usual.</p><p>It builds a new version from that. The new version only takes over if it did clearly better in testing.</p>
@@ -120,7 +125,7 @@
     </div>
     <div class="phone" id="picks">
       <div class="frame"><iframe src="/edgeboard/app/" title="Edgeboard app with its picks" allow="clipboard-write; web-share"></iframe></div>
-      <p class="mono muted">Week <span data-week>16</span> picks. Saved <span data-short>Dec 26</span>.</p>
+      <p class="mono muted">Week <span data-week>16</span> picks. Saved <span data-short>Dec 27</span>.</p>
     </div>
   </div>
 </section>

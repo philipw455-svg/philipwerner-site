@@ -14,7 +14,7 @@ const COLOR = {ARI: "#97233f", ATL: "#a71930", BAL: "#241773", BUF: "#00338d", C
   KC: "#e31837", LA: "#003594", LAC: "#0080c6", LV: "#1a1a1a", MIA: "#008e97", MIN: "#4f2683", NE: "#002244", NO: "#d3bc8d",
   NYG: "#0b2265", NYJ: "#125740", PHI: "#004c54", PIT: "#ffb612", SEA: "#002244", SF: "#aa0000", TB: "#d50a0a", TEN: "#4b92db", WAS: "#5a1414"};
 const COLS = [["pass_yds", "Pass"], ["rush_yds", "Rush"], ["rec_yds", "Rec yds"], ["receptions", "Rec"]];
-const TITLES = {calls: "Calls", numbers: "Exact numbers", results: "Results", setup: "Setup"};
+const TITLES = {calls: "Calls", numbers: "Exact numbers", parlays: "Parlays", results: "Results", setup: "Setup"};
 const ALERTS = [["new", "New calls", "A player reaches 60% confidence"], ["moved", "Line moves", "PrizePicks changes the line on a call"],
   ["injury", "Injuries", "A player becomes questionable, doubtful or out"], ["kickoff", "Kickoff", "One hour before a game with calls"],
   ["results", "Results", "Each call is graded after its game"], ["all_games", "Include all games", "Off means only your five teams and prime time"]];
@@ -146,6 +146,17 @@ const PAGE = {
       ${g.numbers.map(p => open(p, "line", `<span>${esc(p.name)}<small>${p.stat}, line ${p.line} ${flag(p)}</small></span><strong>${p.number}</strong>`)).join("")}
       ${g.skips.map(p => open(p, "line skip", `<span>${esc(p.name)}<small>${p.stat}. ${esc(p.skip)}</small></span><strong>Skip</strong>`)).join("")}</div></section>`).join("");
   },
+  parlays() {
+    const all = S.parlays || [], done = all.filter(p => p.result === "won" || p.result === "lost"), sum = f => done.reduce((a, p) => a + f(p), 0);
+    const cash = v => `$${Math.abs(v).toFixed(2)}`, won = done.filter(p => p.result === "won").length, bet = sum(p => p.stake), back = sum(p => p.back), net = back - bet;
+    if (!all.length) return empty("No parlays yet", "Each week gets two 3-pick parlays and one 6-pick. They appear when most lines are out.");
+    const word = {won: "Won", lost: "Lost", tie: "Tie", void: "Did not play"};
+    return (done.length ? `<div class="record"><strong>${won}–${done.length - won}</strong><p>${net < 0 ? "Down" : "Up"} ${cash(net)}. Test bets: ${cash(bet)}. Paid back: ${cash(back)}.</p></div>` : `<div class="record"><p>No parlay has finished yet.</p></div>`)
+      + `<section class="plain"><p class="note">These are $5 test bets, not real money. PrizePicks payouts are not in the data, so each payout is an estimate. The picks lock before kickoff.</p></section>`
+      + all.map(p => `<section class="plain"><h2>Week ${p.week}, ${p.legs.length} picks: ${word[p.result] || "waiting"}</h2>
+        <p class="note">$${p.stake} ${p.result === "won" ? `paid back ${cash(p.back)}` : p.result === "lost" ? "lost" : `would pay back about ${cash(p.stake * p.pays)}`}. Chance to win: ${Math.round(p.chance * 100)}%.${p.rebuilt ? " I added this one after the early games, from picks saved before kickoff." : ""}</p>
+        <div class="group">${p.legs.map(c => `<div class="line ${c.result || ""}"><span>${esc(c.name)}<small>${c.side} ${c.line} ${c.stat}, ${pct(c)}</small></span><strong>${word[c.result] || "Waiting"}</strong>${c.actual != null ? `<b>got ${c.actual}</b>` : ""}</div>`).join("")}</div></section>`).join("");
+  },
   results() {
     const all = S.results.filter(c => scope === "all" || c.mine), done = all.filter(c => c.result), n = r => done.filter(c => c.result === r).length;
     const w = n("won"), l = n("lost");
@@ -237,7 +248,7 @@ function draw() {
   document.querySelector("nav").style.setProperty("--tab", Object.keys(PAGE).indexOf(tab()));
   document.querySelectorAll("nav a").forEach(a => a.hash === "#" + tab() ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
   document.querySelectorAll("[data-scope]").forEach(b => b.setAttribute("aria-pressed", b.dataset.scope === scope));
-  $("title").textContent = TITLES[tab()]; $("scope").hidden = tab() === "setup";
+  $("title").textContent = TITLES[tab()]; $("scope").hidden = tab() === "setup" || tab() === "parlays";
   if (!S) return;
   $("sub").textContent = [S.week ? `Week ${S.week}` : "", S.lines_at ? `PrizePicks lines from ${when(S.lines_at)}` : ""].filter(Boolean).join(". ");
   $("problem").hidden = !S.problem; $("problem").textContent = S.problem || "";
