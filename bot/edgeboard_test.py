@@ -17,15 +17,19 @@ def stat(pid, week, team, catches):
             "attempts": "0", "carries": "0", "targets": "5", "passing_yards": "0", "rushing_yards": "0", "receiving_yards": "9", "receptions": str(catches)}
 
 
+NAMES = {"00-1": "Ann One", "00-2": "Bo Two", "00-3": "Cy Three", "00-4": "Di Four"}
+
+
 def pick(pid, week, team):
-    return {"id": f"2026-{week}-{pid}-receptions~safe", "name": pid, "team": team, "side": "Over", "line": 3.5, "stat": "receptions", "conf": .8, "safe": True}
+    return {"id": f"2026-{week}-{pid}-receptions~safe", "name": NAMES.get(pid, pid), "team": team, "side": "Over", "line": 3.5, "stat": "receptions", "conf": .8, "safe": True}
 
 
 class Weekly(unittest.TestCase):
     def setUp(self):
         schedule = [game(16, "GB", "CHI", "2026-12-25", "3"), game(16, "TB", "ATL", "2026-12-27", "7"), game(17, "TB", "GB", "2027-01-03")]
         stats = [stat("00-1", 16, "TB", 5), stat("00-2", 16, "TB", 1), stat("00-4", 16, "GB", 4)]
-        self.S = E.Season(2026, schedule, stats, [], [])
+        snaps = [{"team": t, "week": "16", "player": NAMES.get(p, p), "offense_snaps": n} for t, p, n in (("TB", "00-1", "50"), ("GB", "00-4", "40"), ("TB", "Al Blank", "31"))]
+        self.S = E.Season(2026, schedule, stats, [], [], snaps)
         waiting = [{**pick(p, 16, t), "week": 16, "mine": True, "title": "", "result": None, "actual": None}
                    for p, t in (("00-1", "TB"), ("00-2", "TB"), ("00-3", "TB"), ("00-4", "GB"))]
         self.state = {"season": 2026, "week": 16, "teams": T, "results": waiting, "reviews": ["old"], "games": [
@@ -42,10 +46,19 @@ class Weekly(unittest.TestCase):
         self.assertEqual([g["id"] for g in out["games"]], ["n"])
 
     def test_same_week_keeps_started_games_and_replaces_the_rest(self):
-        self.S = E.Season(2026, [game(16, "TB", "ATL", "2026-12-27")], [], [], [])
+        self.S = E.Season(2026, [game(16, "TB", "ATL", "2026-12-27")], [], [], [], [])
         out = E.merge(self.state, self.S, 16, self.new(16, "00-9"), "x", datetime(2026, 12, 26, tzinfo=timezone.utc))
         self.assertEqual([g["id"] for g in out["games"]], ["a", "n"])
-        self.assertEqual({c["name"] for c in out["results"]}, {"00-4", "00-9"})
+        self.assertEqual({c["name"] for c in out["results"]}, {"Di Four", "00-9"})
+
+    def test_on_the_field_without_a_catch_is_a_loss(self):
+        c = {**pick("00-7", 16, "TB"), "name": "Al Blank", "week": 16, "result": None, "actual": None}
+        E.grade(self.S, [c])
+        self.assertEqual((c["result"], c["actual"]), ("lost", 0))
+
+    def test_receiving_yards_are_less_sure(self):
+        self.assertLess(E.fair_over("rec_yds", 19.5, 50), E.raw_over("rec_yds", 19.5, 50))
+        self.assertEqual(E.fair_over("rush_yds", 19.5, 50), E.raw_over("rush_yds", 19.5, 50))
 
     def test_quiet_when_no_game_is_near(self):
         self.assertEqual(E.next_week(self.S, datetime(2027, 1, 1, tzinfo=timezone.utc)), 17)

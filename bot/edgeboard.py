@@ -95,7 +95,15 @@ def over_chance(key, line, mean):
 
 
 def fair_over(key, line, mean):
-    """Chance of the Over with ties left out."""
+    """Chance of the Over with ties left out. Receiving yards are pulled toward even, because receivers have more
+    near-zero games than the curve expects (fitted on 2022-2024 games, checked on 2025-2026)."""
+    chance = raw_over(key, line, mean)
+    if key != "rec_yds" or not 0 < chance < 1:
+        return chance
+    return 1 / (1 + ((1 - chance) / chance) ** 0.89)
+
+
+def raw_over(key, line, mean):
     if key != "receptions" or line != int(line):
         return over_chance(key, line, mean)
     over, under = over_chance(key, line + 0.5, mean), 1 - over_chance(key, line - 0.5, mean)
@@ -188,12 +196,15 @@ def num(v):
 
 
 class Season:
-    def __init__(self, season, schedule=None, stats=None, old=None, injuries=None):
+    def __init__(self, season, schedule=None, stats=None, old=None, injuries=None, snaps=None):
         self.season = season
         self.games = [g for g in (schedule or table("schedules/games.csv")) if int(g["season"]) == season and g["game_type"] != "PRE" and g["gametime"]]
         self.now = self.players(stats if stats is not None else table(f"stats_player/stats_player_week_{season}.csv"))
         self.old = self.players(old if old is not None else table(f"stats_player/stats_player_week_{season - 1}.csv"))
         self.injuries = injuries if injuries is not None else table(f"injuries/injuries_{season}.csv")
+        snaps = snaps if snaps is not None else table(f"snap_counts/snap_counts_{season}.csv")
+        self.snap_teams = {(r["team"], int(r["week"])) for r in snaps}
+        self.on_field = {(r["team"], int(r["week"]), norm(r["player"])) for r in snaps if num(r["offense_snaps"]) > 0}
         self.allowed, self.quarterbacks = defaultdict(float), {}
         for pid, log in self.now.items():
             for g in log:
@@ -334,11 +345,12 @@ def grade(S, results):
         key = next(k for k in STATS if c["id"].split("~")[0].endswith("-" + k))
         pid = c["id"].split("~")[0][len(f"{S.season}-{c['week']}-"):-len(key) - 1]
         row = next((g for g in S.now.get(pid, []) if g["week"] == c["week"]), None)
-        if row:
-            got = num(row[STATS[key][1]])
+        played = (c["team"], c["week"], norm(c["name"])) in S.on_field  # on the field without a catch or carry counts as 0
+        if row or played:
+            got = num(row[STATS[key][1]]) if row else 0.0
             c["actual"] = int(got) if got == int(got) else got
             c["result"] = "tie" if got == c["line"] else "won" if (got > c["line"]) == (c["side"] == "Over") else "lost"
-        elif (c["week"], c["team"]) in final and (c["team"], c["week"]) in has_stats:
+        elif (c["week"], c["team"]) in final and (c["team"], c["week"]) in has_stats & S.snap_teams:
             c["result"] = "void"
 
 
@@ -383,7 +395,7 @@ def main(args):
     state = json.loads(STATE.read_text(encoding="utf-8"))
     season = now.year if now.month >= 5 else now.year - 1
     schedule = table("schedules/games.csv")
-    probe = Season(season, schedule, [], [], [])
+    probe = Season(season, schedule, [], [], [], [])
     week = next_week(probe, now)
     if week is None:
         print("No NFL game in the next six days. Nothing spent, nothing changed.")
