@@ -42,6 +42,7 @@ CALL_AT, SAFE_AT, MIN_BOOKS, SAFE_PER_GAME = 0.60, 0.80, 3, 6
 MY_TEAMS = {"TB", "GB", "LAC", "LA", "SF"}
 NOT_PRICED = {"prizepicks", "pick6"}  # these list placeholder prices
 STAKE = 5             # test dollars on each parlay
+PARLAY_MIN_YARDS = 10  # lower yards lines won 80-82% when rated 85% (2022-2026): one quiet game loses them
 LEG_PAY = 0.915       # PrizePicks pays 37.5x on six standard picks: 0.915 of a fair price for each pick
 CENTRAL, EASTERN = ZoneInfo("America/Chicago"), ZoneInfo("America/New_York")
 # stat: label, stats column, positions, smallest usual line, spread of results, usual-line formula, chances column and word
@@ -384,13 +385,15 @@ def pays(legs):
 
 
 def choose_parlays(state, now, games_left):
-    """Two 3-pick parlays and one 6-pick for the week, strongest picks first, one per team. Chosen once and never changed."""
+    """Two 3-pick parlays and one 6-pick for the week, strongest picks first, one per team,
+    without yards lines under 10. Chosen once and never changed."""
     if any(p["week"] == state["week"] and p["season"] == state["season"] for p in state.get("parlays", [])):
         return []
     pool = [(p, g) for g in state["games"] if datetime.fromisoformat(g["kick"]) > now for p in g["calls"] if p.get("safe") and not p["status"]]
     pool.sort(key=lambda x: (-x[0]["conf"], x[0]["name"]))
     if len({p["team"] for p, _ in pool}) < 12 and games_left > 6:
         return []  # most lines are not out yet, so wait for the next update
+    pool = [(p, g) for p, g in pool if not ("yards" in p["stat"] and p["line"] < PARLAY_MIN_YARDS)]
 
     def take(n, used):
         legs, teams = [], set(used)

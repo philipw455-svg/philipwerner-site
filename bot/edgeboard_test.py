@@ -1,4 +1,5 @@
 """Run: python3 bot/edgeboard_test.py   (no network, no credits)"""
+import json
 import unittest
 from datetime import datetime, timezone
 
@@ -70,6 +71,12 @@ class Weekly(unittest.TestCase):
         self.assertEqual([len(p["legs"]) for p in out], [3, 3, 6])
         self.assertEqual(len({l["team"] for p in out for l in p["legs"]}), 12)
         self.assertEqual(E.choose_parlays({**state, "parlays": out}, now, 6), [])
+        low = json.loads(json.dumps(state))
+        low["games"][0]["calls"][0].update(stat="receiving yards", line=9.5, conf=.99)
+        low["games"][1]["calls"][0].update(stat="receiving yards", line=10.5, conf=.98)
+        legs = [l for p in E.choose_parlays(low, now, 6) for l in p["legs"]]
+        self.assertNotIn(9.5, [l["line"] for l in legs])
+        self.assertEqual(legs[0]["line"], 10.5)
         for p, results in zip(out, (["won"] * 3, ["won", "void", "won"], ["won", "lost"] + [None] * 4)):
             for l, r in zip(p["legs"], results):
                 l["result"] = r
