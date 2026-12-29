@@ -44,6 +44,9 @@ NOT_PRICED = {"prizepicks", "pick6"}  # these list placeholder prices
 STAKE = 5             # test dollars on each parlay
 PARLAY_MIN_YARDS = 10  # lower yards lines won 80-82% when rated 85% (2022-2026): one quiet game loses them
 LEG_PAY = 0.915       # PrizePicks pays 37.5x on six standard picks: 0.915 of a fair price for each pick
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from edgeboard_checks import check  # noqa: E402
+
 CENTRAL, EASTERN = ZoneInfo("America/Chicago"), ZoneInfo("America/New_York")
 # stat: label, stats column, positions, smallest usual line, spread of results, usual-line formula, chances column and word
 STATS = {
@@ -209,6 +212,7 @@ class Season:
         snaps = snaps if snaps is not None else table(f"snap_counts/snap_counts_{season}.csv")
         self.snap_teams = {(r["team"], int(r["week"])) for r in snaps}
         self.on_field = {(r["team"], int(r["week"]), norm(r["player"])) for r in snaps if num(r["offense_snaps"]) > 0}
+        self.snaps = {(r["team"], int(r["week"]), norm(r["player"])): num(r.get("offense_pct")) for r in snaps if num(r["offense_snaps"]) > 0}
         self.allowed, self.quarterbacks = defaultdict(float), {}
         for pid, log in self.now.items():
             for g in log:
@@ -244,6 +248,31 @@ class Season:
         return (sum(mine) / len(mine)) / (sum(league) / len(league))
 
 
+    def facts(self, pid, nm, team, opp, week, key, pos, status, game):
+        """What is going on around this player, for the checks in edgeboard_checks.py."""
+        weeks = sorted(w for (t, w) in self.quarterbacks if t == team and w < week)
+        report = {norm(r["full_name"]): r for r in self.injuries if r["team"] == team and int(r["week"]) == week}
+        rows = {g["week"] for g in self.now.get(pid, []) if g["team"] == team}
+        missed = 0
+        for w in reversed(weeks):
+            if w in rows or (team, w, nm) in self.on_field or (team, w) not in self.snap_teams:
+                break
+            missed += 1
+        seen = [self.snaps[(team, w, nm)] for w in weeks if (team, w, nm) in self.snaps]
+        last = self.snaps.get((team, weeks[-1], nm)) if weeks else None
+        usual = seen[-6:-1]
+        side = "home" if game["home_team"] == team else "away"
+        starters = [self.quarterbacks[(team, w)][0] for w in weeks]
+        qb = game.get(f"{side}_qb_id") or (starters[-1] if starters else "")
+        most = max(set(starters), key=starters.count) if starters else qb
+        corners = sum(1 for r in self.injuries if r["team"] == opp and int(r["week"]) == week and r["position"] == "CB"
+                      and (r["report_status"] or "").lower() in ("out", "doubtful"))
+        return check(key, pos, status, (report.get(nm) or {}).get("practice_status") or "", missed,
+                     bool(last is not None and len(usual) >= 3 and last < sum(usual) / len(usual) / 2), starters.count(pid), pid == most,
+                     starters.count(qb) if len(starters) >= 3 else None, corners,
+                     None if game.get("location") == "Neutral" else side == "home", game["roof"] in ("dome", "closed") if game.get("roof") else None, week)
+
+
 # ---------- picks ----------
 def usual_line(key, log):
     c, avg = STATS[key][5], lambda v: sum(v) / len(v)
@@ -265,7 +294,7 @@ def why(lead, key, log, uses, number, ratio, opp, pos):
     return out
 
 
-def score_team(S, week, team, opp, opp_name, kick, lines, game):
+def score_team(S, week, team, opp, opp_name, kick, lines, game, facts):
     standard, easy, expected = lines
     hurt = {norm(r["full_name"]): (r["report_status"] or "").lower() for r in S.injuries if r["team"] == team and int(r["week"]) == week}
     played = [w for (t, w) in S.quarterbacks if t == team and w < week]
@@ -299,11 +328,17 @@ def score_team(S, week, team, opp, opp_name, kick, lines, game):
             if status in ("out", "doubtful"):
                 game["skips"].append({**row, "skip": f"{name} is listed as {status}."})
                 continue
-            fits = [(line, c) for line in easy.get(who, ()) if (c := fair_over(key, line, mean)) >= SAFE_AT]
+            factor, avoid, warnings, notes = S.facts(pid, who[0], team, opp, week, key, pos, status, facts)
+            reasons = reasons[:1] + warnings + reasons[1:] + notes
+            row = {**row, "why": reasons, **({"warn": True} if warnings else {})}
+            fits = [(line, c) for line in easy.get(who, ()) if (c := fair_over(key, line, mean * factor)) >= SAFE_AT]
+            if fits and avoid:
+                game["skips"].append({**row, "skip": f"{name} {avoid}"})
+                fits = []
             if fits:
                 line, chance = max(fits)
                 game["calls"].append({**row, "id": row["id"] + "~safe", "line": line, "side": "Over", "conf": round(chance, 3), "safe": True,
-                                      "why": [f"Prices from {books} sportsbooks put this Over at {chance * 100:.0f}%.",
+                                      "why": [f"Prices from {books} sportsbooks put this Over at {chance * 100:.0f}%{', after I lowered it for his injury' if factor < 1 else ''}.",
                                               "This is an easier PrizePicks line (goblin), so it pays less. "
                                               f"Two picks like this must pay more than {1 / chance ** 2:.1f}x to make money."] + reasons[1:]})
             if conf >= CALL_AT:
@@ -330,7 +365,7 @@ def build(S, week, rows, teams, now):
         game = {"id": g["game_id"], "home": home, "away": away, "kick": kick.isoformat(), "final": False, "mine": bool({home, away} & MY_TEAMS),
                 "prime": g["gametime"] >= "19:00" or datetime.fromisoformat(g["gameday"]).weekday() in (0, 3, 4), "calls": [], "numbers": [], "skips": []}
         for team, opp in ((away, home), (home, away)):
-            score_team(S, week, team, opp, teams[opp], kick, lines, game)
+            score_team(S, week, team, opp, teams[opp], kick, lines, game, g)
         game["calls"] = keep_safest(game["calls"])
         for part in ("calls", "numbers", "skips"):
             game[part].sort(key=lambda p: (-(p.get("conf") or 0), p["name"]))
@@ -389,7 +424,7 @@ def choose_parlays(state, now, games_left):
     without yards lines under 10. Chosen once and never changed."""
     if any(p["week"] == state["week"] and p["season"] == state["season"] for p in state.get("parlays", [])):
         return []
-    pool = [(p, g) for g in state["games"] if datetime.fromisoformat(g["kick"]) > now for p in g["calls"] if p.get("safe") and not p["status"]]
+    pool = [(p, g) for g in state["games"] if datetime.fromisoformat(g["kick"]) > now for p in g["calls"] if p.get("safe") and not p["status"] and not p.get("warn")]
     pool.sort(key=lambda x: (-x[0]["conf"], x[0]["name"]))
     if len({p["team"] for p, _ in pool}) < 12 and games_left > 6:
         return []  # most lines are not out yet, so wait for the next update

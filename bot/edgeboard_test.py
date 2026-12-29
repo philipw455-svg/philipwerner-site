@@ -86,6 +86,25 @@ class Weekly(unittest.TestCase):
         self.assertLess(out[1]["pays"], out[0]["pays"])
         self.assertEqual(out[2]["back"], 0)
 
+    def test_checks(self):
+        from edgeboard_checks import check
+        self.assertEqual(check("rec_yds", "WR", "questionable")[0], .92)
+        self.assertEqual(check("rec_yds", "WR", "questionable", missed=1)[0], .80)
+        self.assertEqual(check("rec_yds", "WR", practice="Did Not Participate In Practice")[0], .80)
+        self.assertEqual(check("rec_yds", "WR", practice="Full Participation in Practice")[:3], (1.0, "", []))
+        self.assertTrue(check("rush_yds", "RB", missed=1)[2])
+        self.assertTrue(check("pass_yds", "QB", starts=1, regular=False)[1])
+        self.assertFalse(check("pass_yds", "QB", starts=1, regular=True)[1])
+        self.assertTrue(check("rec_yds", "WR", week=18)[2])
+
+    def test_a_missed_game_is_seen(self):
+        g = {"home_team": "TB", "roof": "dome"}
+        self.S.quarterbacks = {("TB", 15): ("00-1", 30), ("TB", 16): ("00-1", 30)}
+        self.S.snap_teams = {("TB", 15), ("TB", 16)}
+        back = self.S.facts("00-7", "al blank", "TB", "GB", 17, "rec_yds", "WR", "", g)
+        self.assertEqual(back[2], [])
+        self.assertIn("first game back", self.S.facts("00-8", "not there", "TB", "GB", 17, "rec_yds", "WR", "", g)[2][0])
+
     def test_quiet_when_no_game_is_near(self):
         self.assertEqual(E.next_week(self.S, datetime(2027, 1, 1, tzinfo=timezone.utc)), 17)
         self.assertIsNone(E.next_week(self.S, datetime(2027, 3, 1, tzinfo=timezone.utc)))
