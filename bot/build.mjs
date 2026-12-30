@@ -122,7 +122,7 @@ function head({ title, description, url, type, ld }) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#080B10">
+<meta name="theme-color" content="#EFEBE0">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
 <link rel="canonical" href="${esc(url)}">
@@ -142,7 +142,7 @@ function head({ title, description, url, type, ld }) {
 <link rel="alternate" type="application/rss+xml" title="Philip Werner blog" href="/feed.xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400&family=Schibsted+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Barlow:wght@400;500;600&family=Patrick+Hand&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/theme.css">
 <link rel="stylesheet" href="/motion.css">
 ${ld.map(jsonLd).join('\n')}
@@ -233,7 +233,6 @@ ${p.faq.map(f => `      <details><summary>${esc(f.q)}<i aria-hidden="true"></i><
 </article>
 
 <section class="band dark contact post-cta">
-  <div class="glow" aria-hidden="true"></div>
   <div class="wrap">
     <p class="mono eyebrow muted" data-reveal>Omaha · Council Bluffs · Bellevue · Papillion</p>
     <h2 class="h2" data-split>Want this running in your business?</h2>
