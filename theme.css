@@ -403,3 +403,46 @@ h1, h2, h3, .h2, .big, .logo, .pill, summary, .nav ul a, .tools span, .ticker { 
   .hero .meta span { font-size: 13px; }
   .proof .card { padding: 32px 28px 34px; }
 }
+
+/* ---------- menu: a sheet of paper that drops over the page (motion.js builds it) ---------- */
+.nav .pill { margin-left: auto; }
+.nav nav { margin: 0 auto; }
+.menu-btn { width: 48px; height: 48px; margin-left: 12px; flex: none; display: grid; place-content: center; gap: 6px; border: 0; background: none; cursor: pointer; color: var(--ink); }
+.menu-btn i { display: block; width: 28px; height: 4px; border-radius: 4px; background: currentColor; transition: transform var(--t-fast) var(--ease), background var(--t-fast) ease, opacity .2s ease; }
+.menu-btn:hover i:nth-child(1) { transform: rotate(-4deg); }
+.menu-btn:hover i:nth-child(2) { transform: translateX(4px); background: var(--accent); }
+.menu-btn:hover i:nth-child(3) { transform: rotate(3deg); }
+.menu-open { overflow: hidden; scrollbar-gutter: stable; }
+.menu { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; border: 0; padding: 0; background: none; color: var(--ink); overflow: hidden; }
+.menu::backdrop { background: rgba(21, 21, 21, .6); opacity: 0; transition: opacity .45s ease; }
+.menu.is-open::backdrop { opacity: 1; }
+.menu-sheet {
+  position: relative; height: 100%; padding: calc(var(--nav-h) + 3vh) var(--pad) 40px; display: flex; flex-direction: column; justify-content: center; gap: 4vh;
+  background: var(--paper) url("paper/grain.svg"); overflow: hidden auto;
+  transform: translateY(-104%) rotate(-2.5deg); transition: transform .48s cubic-bezier(.6, 0, .8, .3);
+}
+.menu.is-open .menu-sheet { transform: none; transition: transform .75s var(--ease); }
+.menu-btn.is-x { position: absolute; z-index: 1; top: calc((var(--nav-h) - 48px) / 2); right: var(--pad); }
+.menu.is-open .is-x i { background: var(--accent); transition-delay: .3s; } /* the three lines become a red marker cross */
+.menu.is-open .is-x i:nth-child(1) { transform: translateY(10px) rotate(45deg); }
+.menu.is-open .is-x i:nth-child(2) { opacity: 0; }
+.menu.is-open .is-x i:nth-child(3) { transform: translateY(-10px) rotate(-45deg); }
+.menu ul { list-style: none; position: relative; z-index: 1; }
+.menu li { opacity: 0; transform: translateX(-60px) rotate(-3deg); transition: opacity .2s ease, transform .2s ease; }
+.menu.is-open li { opacity: 1; transform: none; transition: opacity .5s ease, transform .7s var(--ease); transition-delay: calc(var(--i) * 60ms + 220ms); }
+.menu li a { display: inline-block; padding: .06em 0; font: 700 clamp(38px, min(9vh, 11vw), 92px)/1.08 var(--f-display); letter-spacing: -.012em; }
+.menu li span { padding: 0 .12em; margin-left: -.12em; background: linear-gradient(var(--yellow), var(--yellow)) 0 60% / 0 76% no-repeat; transition: background-size .45s var(--ease); }
+.menu li a:hover span, .menu li a:focus-visible span { background-size: 100% 76%; }
+.menu-foot { position: relative; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; opacity: 0; transition: opacity .2s ease; }
+.menu.is-open .menu-foot { opacity: 1; transition: opacity .6s ease .65s; }
+.menu-tel { font: 24px var(--f-hand); text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 5px; }
+.menu .me { position: absolute; right: 7vw; bottom: -14px; height: min(58vh, 44vw); width: auto; transform: translateY(110%) rotate(9deg); transition: transform .3s ease; pointer-events: none; }
+.menu.is-open .me { transform: rotate(-3deg); transition: transform .9s cubic-bezier(.2, 1.3, .4, 1) .45s; }
+@media (max-width: 640px) {
+  .nav .menu-btn { margin-left: 4px; margin-right: -10px; }
+  .menu-btn.is-x { right: calc(var(--pad) - 10px); }
+  .menu-sheet { justify-content: flex-start; }
+  .menu .me { height: min(26vh, 200px); right: 8px; }
+}
+@media (max-width: 359px) { .nav .pill { display: none; } .nav .menu-btn { margin-left: auto; } }
+@media (max-height: 560px) { .menu .me { display: none; } .menu-sheet { justify-content: flex-start; } }

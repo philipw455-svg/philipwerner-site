@@ -64,6 +64,34 @@
 
   // scroll loop: nav state, parallax, word scrub — one rAF per frame
   const nav = document.querySelector('.nav');
+
+  // menu: a paper sheet built from the header's own links, so every page has it. <dialog> keeps focus inside and closes on Escape.
+  const book = nav.querySelector('.pill');
+  const bars = '<i></i><i></i><i></i>';
+  const open = Object.assign(document.createElement('button'), { type: 'button', className: 'menu-btn', innerHTML: bars });
+  open.setAttribute('aria-label', 'Open menu'); open.setAttribute('aria-haspopup', 'dialog');
+  const menu = Object.assign(document.createElement('dialog'), { className: 'menu' });
+  menu.setAttribute('aria-label', 'Menu');
+  menu.innerHTML = `<div class="menu-sheet"><button type="button" class="menu-btn is-x" aria-label="Close menu">${bars}</button>
+    <ul>${$$('.nav ul a').map((a, i) => `<li style="--i:${i}"><a href="${a.getAttribute('href')}"><span>${a.innerHTML}</span></a></li>`).join('')}</ul>
+    <div class="menu-foot"><a class="pill solid" href="${book.getAttribute('href')}">${book.innerHTML} <span class="arr">→</span></a><a class="menu-tel" href="tel:+18139247091">(813) 924-7091</a></div>
+    <img class="me" src="/paper/me.webp" alt="" width="426" height="496"></div>`;
+  nav.append(open); document.body.append(menu);
+  const shut = () => {
+    if (!menu.open || !menu.classList.contains('is-open')) return;
+    menu.classList.remove('is-open'); doc.classList.remove('menu-open');
+    setTimeout(() => menu.close(), reduce ? 0 : 480);
+  };
+  open.addEventListener('click', () => {
+    if (menu.open) return;
+    menu.showModal(); doc.classList.add('menu-open');
+    menu.offsetWidth; // settle the start position, so the sheet slides
+    menu.classList.add('is-open');
+  });
+  menu.addEventListener('cancel', e => { e.preventDefault(); shut(); });
+  menu.addEventListener('close', () => { menu.classList.remove('is-open'); doc.classList.remove('menu-open'); });
+  menu.addEventListener('click', e => { if (e.target.closest('a, .menu-btn')) shut(); });
+
   const scrub = $$('[data-scrub]').map(el => {
     el.innerHTML = el.textContent.trim().split(/\s+/).map(w => `<span class="w">${w}</span>`).join(' ');
     return { el, words: $$('.w', el) };
