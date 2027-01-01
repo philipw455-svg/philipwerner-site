@@ -1,6 +1,7 @@
 /* current.motion — tiny dependency-free motion library for this site.
-   Primitives: intro curtain, split-text, scroll reveal, scroll-scrub words, parallax, magnetic, smart nav, live wiring. */
+   Primitives: split-text, scroll reveal, parallax, magnetic, smart nav, paper menu. */
 (() => {
+  const base = new URL('.', document.currentScript.src).href; // where the shared files live, on any host
   const doc = document.documentElement;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const fine = matchMedia('(pointer: fine)').matches;
@@ -38,31 +39,13 @@
   }), { rootMargin: '0px 0px -12% 0px' });
   $$('[data-reveal], [data-split]:not([data-split="load"])').forEach(el => io.observe(el));
 
-  // wiring: measure paths so they can draw themselves
-  $$('.wiring path').forEach((p, i) => { p.style.setProperty('--len', Math.ceil(p.getTotalLength())); p.style.setProperty('--i', i % 6); });
-  $$('.wiring .node').forEach((n, i) => n.style.setProperty('--i', i));
-
-  // light up a node as a pulse leaves it
-  if (!reduce) {
-    const nodes = $$('.wiring .node');
-    $$('.wiring animateMotion').forEach((a, i) => {
-      const light = () => { const n = nodes[i % nodes.length]; n.classList.add('lit'); setTimeout(() => n.classList.remove('lit'), 500); };
-      a.addEventListener('beginEvent', light); a.addEventListener('repeatEvent', light);
-    });
-  }
-
-  // intro: curtain fills, lifts, then load-split headlines rise
-  const ready = () => {
-    doc.classList.add('is-loaded');
-    setTimeout(() => {
-      doc.classList.add('is-ready');
-      $$('[data-split="load"]').forEach(el => el.classList.add('is-in'));
-    }, reduce ? 0 : 750);
-  };
+  // headlines marked "load" rise as soon as the fonts are in
+  let did = false;
+  const ready = () => { if (did) return; did = true; $$('[data-split="load"]').forEach(el => el.classList.add('is-in')); };
   document.fonts ? document.fonts.ready.then(ready) : addEventListener('load', ready);
-  setTimeout(ready, 2500); // never let a slow font hold the page hostage
+  setTimeout(ready, 1500); // never let a slow font hide a headline
 
-  // scroll loop: nav state, parallax, word scrub — one rAF per frame
+  // scroll loop: nav state, parallax — one rAF per frame
   const nav = document.querySelector('.nav');
 
   // menu: a paper sheet built from the header's own links, so every page has it. <dialog> keeps focus inside and closes on Escape.
@@ -74,8 +57,8 @@
   menu.setAttribute('aria-label', 'Menu');
   menu.innerHTML = `<div class="menu-sheet"><button type="button" class="menu-btn is-x" aria-label="Close menu">${bars}</button>
     <ul>${$$('.nav ul a').map((a, i) => `<li style="--i:${i}"><a href="${a.getAttribute('href')}"><span>${a.innerHTML}</span></a></li>`).join('')}</ul>
-    <div class="menu-foot"><a class="pill solid" href="${book.getAttribute('href')}">${book.innerHTML} <span class="arr">→</span></a><a class="menu-tel" href="tel:+18139247091">(813) 924-7091</a></div>
-    <img class="me" src="/paper/me.webp" alt="" width="426" height="496"></div>`;
+    <div class="menu-foot"><a class="pill solid" href="${book.getAttribute('href')}">${book.innerHTML}</a><a class="menu-tel" href="tel:+18139247091">(813) 924-7091</a></div>
+    <img class="me" src="${base}paper/me.webp" alt="" width="426" height="496"></div>`;
   nav.append(open); document.body.append(menu);
   const shut = () => {
     if (!menu.open || !menu.classList.contains('is-open')) return;
@@ -92,10 +75,6 @@
   menu.addEventListener('close', () => { menu.classList.remove('is-open'); doc.classList.remove('menu-open'); });
   menu.addEventListener('click', e => { if (e.target.closest('a, .menu-btn')) shut(); });
 
-  const scrub = $$('[data-scrub]').map(el => {
-    el.innerHTML = el.textContent.trim().split(/\s+/).map(w => `<span class="w">${w}</span>`).join(' ');
-    return { el, words: $$('.w', el) };
-  });
   const par = $$('[data-speed]');
   let lastY = scrollY, ticking = false;
   function frame() {
@@ -103,12 +82,6 @@
     nav.classList.toggle('is-scrolled', y > 20);
     nav.classList.toggle('is-hidden', y > lastY && y > vh * .6);
     lastY = y;
-    scrub.forEach(({ el, words }) => {
-      const r = el.getBoundingClientRect();
-      const p = Math.min(1, Math.max(0, (vh * .85 - r.top) / (r.height + vh * .35)));
-      const n = Math.round(p * words.length);
-      words.forEach((w, i) => w.classList.toggle('on', i < n));
-    });
     if (!reduce) par.forEach(el => {
       const r = el.getBoundingClientRect();
       el.style.setProperty('--py', ((r.top + r.height / 2 - vh / 2) * -parseFloat(el.dataset.speed)).toFixed(1) + 'px');

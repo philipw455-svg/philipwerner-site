@@ -96,12 +96,12 @@ export function loadAds(root = REPO_ROOT) {
 export const adFor = (p, ads) => ads.find(a => a.blog_keyword && norm(a.blog_keyword) === norm(p.keyword));
 
 function videoBlock(ad) {
-  const yt = YT.test(ad.youtube || '') ? `<a class="repo" href="${esc(ad.youtube)}" target="_blank" rel="noopener">Watch on YouTube ↗</a>` : '';
+  const yt = YT.test(ad.youtube || '') ? `<a class="repo" href="${esc(ad.youtube)}" target="_blank" rel="noopener">Watch on YouTube</a>` : '';
   return `
-    <aside class="post-video" aria-label="Video version of this post" data-reveal>
+    <aside class="post-video" aria-label="Video version of this post">
       <p class="mono muted">The ${ad.seconds || 25}-second version</p>
       <div class="screen"><video controls playsinline preload="none" poster="/ads/${ad.slug}/poster.jpg" src="/ads/${ad.slug}/preview.mp4"></video></div>
-      <a class="pill solid" href="sms:+18139247091?&amp;body=Hi%20Philip%2C%20the%20task%20I%20hate%20is%3A%20">Text me the task <span class="arr">→</span></a>
+      <a class="pill solid" href="sms:+18139247091?&amp;body=Hi%20Philip%2C%20the%20task%20I%20hate%20is%3A%20">Text me the task</a>
       ${yt}
     </aside>`;
 }
@@ -135,14 +135,12 @@ function head({ title, description, url, type, ld }) {
 <meta property="og:image" content="https://philipwerner.online/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Philip Werner: Your tools already work. I make them work together. Omaha, Nebraska.">
+<meta property="og:image:alt" content="Philip Werner: Let's build your AI tool. Omaha, Nebraska.">
 <meta name="twitter:image" content="https://philipwerner.online/og.jpg">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="alternate" type="application/rss+xml" title="Philip Werner blog" href="/feed.xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Barlow:wght@400;500;600&family=Patrick+Hand&display=swap" rel="stylesheet">
+<link rel="preload" href="/paper/fonts/barlow-semi-condensed-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/theme.css">
 <link rel="stylesheet" href="/motion.css">
 ${ld.map(jsonLd).join('\n')}
@@ -150,10 +148,11 @@ ${ld.map(jsonLd).join('\n')}
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="nav">
-  <a class="logo" href="/" aria-label="Philip, home"><b></b>Philip Werner</a>
+  <a class="logo" href="/" aria-label="Philip Werner, home"><b></b>Philip Werner</a>
   <nav aria-label="Main">
     <ul>
-      <li><a href="/#connect">What I connect</a></li>
+      <li><a href="/#bench">Sketch a tool</a></li>
+      <li><a href="/#connect">What it can do</a></li>
       <li><a href="/#proof">What I've built</a></li>
       <li><a href="/#process">How it works</a></li>
       <li><a href="/blog/">Blog</a></li>
@@ -167,9 +166,9 @@ ${ld.map(jsonLd).join('\n')}
 
 const foot = `</main>
 <footer class="dark">
-  <div class="wrap mono muted">
-    <span>Philip Werner · AI, automation &amp; custom software for local businesses · Omaha, NE · <a href="${PHONE_TEL}">${PHONE_TXT}</a></span>
-    <span><a href="/blog/">Blog</a> · <a href="/feed.xml">RSS</a> · © 2026</span>
+  <div class="wrap foot-row">
+    <p>Philip Werner builds AI tools with local businesses in Omaha, Nebraska.</p>
+    <p><a href="${PHONE_TEL}">${PHONE_TXT}</a> <a href="/blog/">Blog</a> <a href="/feed.xml">RSS</a> <span>© 2027</span></p>
   </div>
 </footer>
 <script src="/motion.js"></script>
@@ -177,12 +176,12 @@ const foot = `</main>
 </html>
 `;
 
-const card = (p, i) => `<li class="post-card" data-reveal style="--i:${i}">
+const card = p => `<li class="post-card">
       <a href="/blog/${p.slug}/">
-        <p class="mono muted"><time datetime="${p.date}">${fmtDate(p.date)}</time> · ${esc(p.area)}</p>
+        <p class="mono muted"><time datetime="${p.date}">${fmtDate(p.date)}</time> in ${esc(p.area)}</p>
         <h3>${esc(p.title)}</h3>
         <p class="desc">${esc(p.description)}</p>
-        <span class="ic" aria-hidden="true">→</span><span class="line"></span>
+        <span class="line"></span>
       </a>
     </li>`;
 
@@ -214,19 +213,19 @@ export function renderPost(p, all, ad) {
   return head({ title: `${p.title} | Philip Werner`, description: p.description, url, type: 'article', ld }) + `
 <article class="post">
   <header class="post-head wrap">
-    <nav class="crumbs mono muted" aria-label="Breadcrumb" data-reveal><a href="/">Home</a> / <a href="/blog/">Blog</a></nav>
-    <p class="mono muted" data-reveal style="--i:1"><time datetime="${p.date}">${fmtDate(p.date)}</time> · ${esc(p.area)} · ${esc(p.industry)} · ${p.reading_minutes} min read</p>
+    <nav class="crumbs mono muted" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/blog/">Blog</a></nav>
+    <p class="mono muted facts"><time datetime="${p.date}">${fmtDate(p.date)}</time> <span>${esc(p.area)}</span> <span>${esc(p.industry)}</span> <span>${p.reading_minutes} min read</span></p>
     <h1 data-split="load">${esc(p.title)}</h1>
-    <p class="lede" data-reveal style="--i:2">${esc(p.description)}</p>
+    <p class="lede">${esc(p.description)}</p>
   </header>
 
-  <div class="wrap post-body${ad ? ' has-video' : ''}">${ad ? videoBlock(ad) : ''}<div class="prose" data-reveal>
+  <div class="wrap post-body${ad ? ' has-video' : ''}">${ad ? videoBlock(ad) : ''}<div class="prose">
 ${sanitize(p.body_html)}
   </div></div>
 ${p.faq.length ? `
   <section class="post-faq wrap" aria-labelledby="faq-h"><div class="col">
-    <h2 id="faq-h" class="mono eyebrow muted">Questions owners ask</h2>
-    <div data-reveal>
+    <h2 id="faq-h">Questions owners ask</h2>
+    <div>
 ${p.faq.map(f => `      <details><summary>${esc(f.q)}<i aria-hidden="true"></i></summary><div class="a"><div><p>${esc(f.a)}</p></div></div></details>`).join('\n')}
     </div>
   </div></section>` : ''}
@@ -234,11 +233,10 @@ ${p.faq.map(f => `      <details><summary>${esc(f.q)}<i aria-hidden="true"></i><
 
 <section class="band dark contact post-cta">
   <div class="wrap">
-    <p class="mono eyebrow muted" data-reveal>Omaha · Council Bluffs · Bellevue · Papillion</p>
-    <h2 class="h2" data-split>Want this running in your business?</h2>
-    <p class="muted" data-reveal style="margin-top:24px;max-width:32em">I'll come by for a free 30-minute walkthrough and show you what's worth connecting first.</p>
-    <div class="ctas" data-reveal>
-      <a class="pill solid" href="/#contact" data-magnetic>Book a free walkthrough <span class="arr">→</span></a>
+    <h2 class="h2">Want a tool like this in your business?</h2>
+    <p class="muted" style="margin-top:24px;max-width:32em">I'll come by for a free 30-minute walkthrough. We'll look at the job you're tired of and plan the tool for it.</p>
+    <div class="ctas">
+      <a class="pill solid" href="/#contact" data-magnetic>Book a free walkthrough</a>
       <a class="pill" href="${PHONE_TEL}">Call or text ${PHONE_TXT}</a>
     </div>
   </div>
@@ -246,8 +244,8 @@ ${p.faq.map(f => `      <details><summary>${esc(f.q)}<i aria-hidden="true"></i><
 ${more.length ? `
 <section class="band more-posts">
   <div class="wrap">
-    <p class="mono eyebrow muted" data-reveal>More posts</p>
-    <ul class="post-list" data-stagger>
+    <h2>More posts</h2>
+    <ul class="post-list">
     ${more.map(card).join('\n    ')}
     </ul>
   </div>
@@ -265,17 +263,16 @@ export function renderIndex(posts) {
   ];
   return head({ title: 'AI for Omaha businesses: the blog | Philip Werner', description, url, type: 'website', ld }) + `
 <section class="blog-head wrap">
-  <p class="mono eyebrow muted" data-reveal>The blog · Omaha, Nebraska</p>
   <h1 data-split="load">AI for Omaha businesses, <em>in plain English.</em></h1>
-  <p class="lede" data-reveal style="--i:2">${esc(description)}</p>
+  <p class="lede">${esc(description)}</p>
 </section>
 <section class="band blog-list">
   <div class="wrap">
 ${posts.length
-    ? `    <ul class="post-list" data-stagger>
+    ? `    <ul class="post-list">
     ${posts.map(card).join('\n    ')}
     </ul>`
-    : `    <p class="empty muted" data-reveal>New posts are on the way. In the meantime, <a href="/#contact">book a free walkthrough</a>.</p>`}
+    : `    <p class="empty muted">New posts are on the way. In the meantime, <a href="/#contact">book a free walkthrough</a>.</p>`}
   </div>
 </section>
 ` + foot;
